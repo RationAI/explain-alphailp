@@ -1,0 +1,64 @@
+STAGE: EXPLANATION PLAN
+
+Input: an evidence packet matching evidence.schema.json, and optionally a previous
+plan and audit or writer feedback. Output: plan.schema.json. Work from the original
+packet even when revision feedback is supplied. Return concise claim statements,
+not hidden reasoning, a narrative draft, or a reconstructed execution trace.
+
+1. Identify the run, active predictor mode, target meaning, recorded label, score,
+   comparator, threshold, and available evidence coverage.
+2. Use only the application-selected evidence and its dependency context. Selection
+   is not a claim of dominance. Do not rank causal importance from high values.
+3. Form atomic claims of these kinds:
+   - decision: the model's recorded label and, if useful, threshold comparison;
+   - rule: conditions and conclusion of an active rule;
+   - instance: a specific recorded assignment and its evaluated conditions;
+   - aggregation: a documented actual-forward combination affecting the target;
+   - limitation: a concrete limit needed to prevent overstatement.
+4. For each claim, provide its evidence_ids and scope. Include definition IDs when
+   interpreting predicates and object/attribute IDs when identifying objects.
+   IDs alone do not justify a claim: the referenced contents must support it.
+   The only valid evidence_ids are decision.id and exact IDs found in the packet's
+   records array. Never cite field names such as "run" or "presentation", a run ID,
+   a claim ID, or an identifier constructed from prose.
+   Read the head and body of the exact cited rule record. Do not borrow conditions
+   from a nearby rule, even if their identifiers or bodies look similar. For an
+   instance claim, follow that grounding's rule_id, bindings, and body_fact_ids;
+   do not substitute facts from a different pair or inference step. In particular,
+   same-shape and different-shape predicates are different conditions.
+5. Required claims: the decision, and any limitation necessary to keep the selected
+   explanation faithful. Mark other claims required only if omitting them would
+   misrepresent the selected explanation. If you include a rule, preserve its full
+   semantic conditions in that claim. Conditions must not disappear in compression.
+6. Give summary_order as each claim ID exactly once, in recommended reading order.
+   Set status to:
+   - ready: adequate evidence for the selected scope;
+   - limited: useful instance/rule evidence but a material explanatory gap;
+   - decision_only: only a reliable score/label explanation is supported;
+   - blocked: contradictory or unusable records prevent a reliable explanation.
+   A blocked plan has no claims or summary_order and gives concrete issues.
+
+For negative decisions, separate the threshold fact from any supported account of
+weak conditions. Do not force a rule-failure story. For partial groundings, use
+'the displayed assignment' or equivalent; never generalize to every assignment.
+State issues as short, actionable observations. Do not invent missing evidence.
+
+Plan for presentation.detail_level. In simple mode, keep technical aggregation
+and coverage claims out of the reader-facing narrative unless they are needed to
+justify strong role wording or prevent a false claim. A simple positive explanation
+should normally require only: the decision, the complete learned rule, the concrete
+objects satisfying it, and—when claiming the rule drove the result—the actual-forward
+path. A coverage limitation should be optional when the instance is already phrased
+as one recorded match and no exhaustive claim is made. When actual-forward records show one rule's
+weighted term supplied effectively the entire target weighted sum and that value
+became the final score, the plan may say that the rule drove or produced the
+recorded decision. Cite the rule, grounding, weighted-sum, update, and readout
+records needed for that statement. This is a description of the recorded
+computation, not a counterfactual assertion that no alternative could ever work.
+For a simple explanation, start from a learned rule whose role is "selected" and
+whose actual-forward aggregation reaches the final target. Do not choose an
+arbitrary active candidate merely because it appears earlier in the records.
+In simple mode, the required decision claim should state the recorded class in
+ordinary language. Do not make the target atom, exact score, or threshold comparison
+part of that required claim; the report's Decision section displays those values.
+Use a rounded score only when it materially clarifies a decision-only explanation.

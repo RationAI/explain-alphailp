@@ -1,0 +1,95 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.invalid/alphailp-explanation/audit.schema.json",
+  "type": "object",
+  "properties": {
+    "run_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "verdict": {
+      "type": "string",
+      "enum": [
+        "accept",
+        "revise",
+        "blocked"
+      ]
+    },
+    "repair_target": {
+      "type": "string",
+      "enum": [
+        "none",
+        "writer",
+        "planner",
+        "exporter"
+      ]
+    },
+    "sentence_reviews": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "sentence_id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "supported",
+              "unsupported",
+              "overstated",
+              "ambiguous",
+              "contradicted"
+            ]
+          },
+          "evidence_ids": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "issues": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "repair_hint": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "sentence_id",
+          "status",
+          "evidence_ids",
+          "issues",
+          "repair_hint"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "global_issues": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "presentation_notes": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    }
+  },
+  "required": [
+    "run_id",
+    "verdict",
+    "repair_target",
+    "sentence_reviews",
+    "global_issues",
+    "presentation_notes"
+  ],
+  "additionalProperties": false
+}

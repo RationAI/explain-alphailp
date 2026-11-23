@@ -1,0 +1,1 @@
+kp(X):-diff_color_pair(O1,O2),in(O1,X),in(O2,X),same_shape_pair(O1,O2).

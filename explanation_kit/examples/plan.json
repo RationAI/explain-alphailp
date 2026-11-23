@@ -1,0 +1,70 @@
+{
+  "run_id": "synthetic-closeby-001",
+  "status": "limited",
+  "claims": [
+    {
+      "id": "c1",
+      "kind": "decision",
+      "text": "The recorded classification is positive for the closeby pattern, with score 0.79 meeting the threshold of 0.5.",
+      "evidence_ids": [
+        "d1"
+      ],
+      "scope": "Final target decision.",
+      "required": true
+    },
+    {
+      "id": "c2",
+      "kind": "rule",
+      "text": "The active rule requires two distinct objects in the image to be close to each other.",
+      "evidence_ids": [
+        "r1",
+        "p_in",
+        "p_close",
+        "p_target"
+      ],
+      "scope": "Active rule semantics, including grounding constraints.",
+      "required": true
+    },
+    {
+      "id": "c3",
+      "kind": "instance",
+      "text": "In the displayed assignment, the model represents one object as a blue square and the other as a red triangle, assigns both to the image, and assigns their closeby relation a score of 0.80.",
+      "evidence_ids": [
+        "g1",
+        "r1",
+        "o1",
+        "o2",
+        "f_blue",
+        "f_square",
+        "f_red",
+        "f_triangle",
+        "f_in1",
+        "f_in2",
+        "f_close",
+        "p_in",
+        "p_close",
+        "p_shape",
+        "p_color"
+      ],
+      "scope": "Only the displayed assignment at step 0.",
+      "required": true
+    },
+    {
+      "id": "c4",
+      "kind": "limitation",
+      "text": "The supplied evidence shows one assignment and does not establish how all assignments were combined into the final score.",
+      "evidence_ids": [
+        "cov"
+      ],
+      "scope": "Coverage of the supplied trace.",
+      "required": true
+    }
+  ],
+  "summary_order": [
+    "c1",
+    "c2",
+    "c3",
+    "c4"
+  ],
+  "issues": []
+}

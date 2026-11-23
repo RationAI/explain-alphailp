@@ -1,0 +1,62 @@
+{
+  "run_id": "synthetic-closeby-001",
+  "verdict": "accept",
+  "repair_target": "none",
+  "sentence_reviews": [
+    {
+      "sentence_id": "s1",
+      "status": "supported",
+      "evidence_ids": [
+        "d1"
+      ],
+      "issues": [],
+      "repair_hint": ""
+    },
+    {
+      "sentence_id": "s2",
+      "status": "supported",
+      "evidence_ids": [
+        "r1",
+        "p_in",
+        "p_close",
+        "p_target"
+      ],
+      "issues": [],
+      "repair_hint": ""
+    },
+    {
+      "sentence_id": "s3",
+      "status": "supported",
+      "evidence_ids": [
+        "g1",
+        "r1",
+        "o1",
+        "o2",
+        "f_blue",
+        "f_square",
+        "f_red",
+        "f_triangle",
+        "f_in1",
+        "f_in2",
+        "f_close",
+        "p_in",
+        "p_close",
+        "p_shape",
+        "p_color"
+      ],
+      "issues": [],
+      "repair_hint": ""
+    },
+    {
+      "sentence_id": "s4",
+      "status": "supported",
+      "evidence_ids": [
+        "cov"
+      ],
+      "issues": [],
+      "repair_hint": ""
+    }
+  ],
+  "global_issues": [],
+  "presentation_notes": []
+}

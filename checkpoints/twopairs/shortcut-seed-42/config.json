@@ -1,0 +1,32 @@
+{
+  "alphailp_revision": "38509290edf2ff9ef241fea73d370364aaf935dd",
+  "args": {
+    "batch_size": 1,
+    "batch_size_bs": 1,
+    "dataset": "twopairs",
+    "dataset_type": "kandinsky",
+    "device": "cpu",
+    "e": 6,
+    "epochs": 101,
+    "gamma": 0.01,
+    "lr": 0.01,
+    "m": 1,
+    "n_beam": 5,
+    "n_data": 200,
+    "n_max": 50,
+    "n_obj": 2,
+    "no_cuda": true,
+    "no_xil": false,
+    "num_workers": 0,
+    "plot": false,
+    "pre_searched": false,
+    "small_data": false,
+    "t_beam": 5
+  },
+  "decision_threshold": 0.33,
+  "format_version": 1,
+  "seed": 42,
+  "selected_clauses": [
+    "kp(X):-diff_color_pair(O1,O2),in(O1,X),in(O2,X),same_shape_pair(O1,O2)."
+  ]
+}

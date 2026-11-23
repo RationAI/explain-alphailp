@@ -1,0 +1,15 @@
+{
+  "kp": {"meaning": "Model support for the positive class of its trained image task; this does not assert correctness against the dataset definition.", "argument_roles": ["image"]},
+  "in": {"meaning": "Object membership in the image, evaluated by copying the detector's objectness score.", "argument_roles": ["object", "image"]},
+  "color": {"meaning": "Object color score copied from the perception representation.", "argument_roles": ["object", "color"]},
+  "shape": {"meaning": "Object shape score copied from the perception representation.", "argument_roles": ["object", "shape"]},
+  "closeby": {"meaning": "Closeness evaluated by the trained predicate function from object coordinates.", "argument_roles": ["first object", "second object"]},
+  "online": {"meaning": "Alignment evaluated by the trained predicate function from the coordinates of five objects.", "argument_roles": ["first object", "second object", "third object", "fourth object", "fifth object"]},
+  "same_color_pair": {"meaning": "Two objects share a color, derived using the supplied background clauses.", "argument_roles": ["first object", "second object"]},
+  "same_shape_pair": {"meaning": "Two objects share a shape, derived using the supplied background clauses.", "argument_roles": ["first object", "second object"]},
+  "diff_color_pair": {"meaning": "Two objects have different colors, derived using the supplied background clauses and color inequality facts.", "argument_roles": ["first object", "second object"]},
+  "diff_shape_pair": {"meaning": "Two objects have different shapes, derived using the supplied background clauses and shape inequality facts.", "argument_roles": ["first object", "second object"]},
+  "diff_color": {"meaning": "The two color constants differ, according to fixed background facts.", "argument_roles": ["first color", "second color"]},
+  "diff_shape": {"meaning": "The two shape constants differ, according to fixed background facts.", "argument_roles": ["first shape", "second shape"]},
+  ".": {"meaning": "Internal truth placeholder used for tensor padding, not an observed image property.", "argument_roles": ["truth constant"]}
+}

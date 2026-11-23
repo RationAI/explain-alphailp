@@ -1,0 +1,407 @@
+{
+  "schema_version": "1.0",
+  "run": {
+    "id": "synthetic-closeby-001",
+    "model_ref": "synthetic-fixture-not-a-checkpoint",
+    "image_ref": "synthetic-scene",
+    "origin": "synthetic_fixture",
+    "predictor_mode": "extracted",
+    "inference_steps": 2,
+    "numerical_trace_verified": false
+  },
+  "presentation": {
+    "language": "en",
+    "audience": "nontechnical"
+  },
+  "decision": {
+    "id": "d1",
+    "target_atom": "kp(img)",
+    "positive_meaning": "closeby pattern",
+    "score": 0.79,
+    "threshold": 0.5,
+    "comparator": "gte",
+    "label": "positive"
+  },
+  "coverage_id": "cov",
+  "records": [
+    {
+      "id": "p_in",
+      "kind": "predicate",
+      "scope": {
+        "target_atom": null,
+        "step": null,
+        "slot": null
+      },
+      "evaluation_context": "static",
+      "depends_on": [],
+      "data": {
+        "name": "in",
+        "meaning": "The object belongs to this image.",
+        "argument_roles": [
+          "object",
+          "image"
+        ]
+      }
+    },
+    {
+      "id": "p_close",
+      "kind": "predicate",
+      "scope": {
+        "target_atom": null,
+        "step": null,
+        "slot": null
+      },
+      "evaluation_context": "static",
+      "depends_on": [],
+      "data": {
+        "name": "closeby",
+        "meaning": "The two objects are close according to the supplied distance predicate.",
+        "argument_roles": [
+          "object",
+          "object"
+        ]
+      }
+    },
+    {
+      "id": "p_shape",
+      "kind": "predicate",
+      "scope": {
+        "target_atom": null,
+        "step": null,
+        "slot": null
+      },
+      "evaluation_context": "static",
+      "depends_on": [],
+      "data": {
+        "name": "shape",
+        "meaning": "The object has the specified shape.",
+        "argument_roles": [
+          "object",
+          "shape"
+        ]
+      }
+    },
+    {
+      "id": "p_color",
+      "kind": "predicate",
+      "scope": {
+        "target_atom": null,
+        "step": null,
+        "slot": null
+      },
+      "evaluation_context": "static",
+      "depends_on": [],
+      "data": {
+        "name": "color",
+        "meaning": "The object has the specified color.",
+        "argument_roles": [
+          "object",
+          "color"
+        ]
+      }
+    },
+    {
+      "id": "p_target",
+      "kind": "predicate",
+      "scope": {
+        "target_atom": null,
+        "step": null,
+        "slot": null
+      },
+      "evaluation_context": "static",
+      "depends_on": [],
+      "data": {
+        "name": "kp",
+        "meaning": "The image satisfies the executed closeby classifier.",
+        "argument_roles": [
+          "image"
+        ]
+      }
+    },
+    {
+      "id": "o1",
+      "kind": "object",
+      "scope": {
+        "target_atom": null,
+        "step": null,
+        "slot": null
+      },
+      "evaluation_context": "static",
+      "depends_on": [],
+      "data": {
+        "description": "the object represented as a blue square",
+        "attribute_fact_ids": [
+          "f_blue",
+          "f_square"
+        ],
+        "bbox": null,
+        "is_padding": false
+      }
+    },
+    {
+      "id": "o2",
+      "kind": "object",
+      "scope": {
+        "target_atom": null,
+        "step": null,
+        "slot": null
+      },
+      "evaluation_context": "static",
+      "depends_on": [],
+      "data": {
+        "description": "the object represented as a red triangle",
+        "attribute_fact_ids": [
+          "f_red",
+          "f_triangle"
+        ],
+        "bbox": null,
+        "is_padding": false
+      }
+    },
+    {
+      "id": "f_blue",
+      "kind": "fact",
+      "scope": {
+        "target_atom": null,
+        "step": 0,
+        "slot": null
+      },
+      "evaluation_context": "actual_forward",
+      "depends_on": [
+        "p_color"
+      ],
+      "data": {
+        "atom": "color(o1,blue)",
+        "predicate_id": "p_color",
+        "source": "perception",
+        "value": 0.98,
+        "object_ids": [
+          "o1"
+        ]
+      }
+    },
+    {
+      "id": "f_square",
+      "kind": "fact",
+      "scope": {
+        "target_atom": null,
+        "step": 0,
+        "slot": null
+      },
+      "evaluation_context": "actual_forward",
+      "depends_on": [
+        "p_shape"
+      ],
+      "data": {
+        "atom": "shape(o1,square)",
+        "predicate_id": "p_shape",
+        "source": "perception",
+        "value": 0.98,
+        "object_ids": [
+          "o1"
+        ]
+      }
+    },
+    {
+      "id": "f_red",
+      "kind": "fact",
+      "scope": {
+        "target_atom": null,
+        "step": 0,
+        "slot": null
+      },
+      "evaluation_context": "actual_forward",
+      "depends_on": [
+        "p_color"
+      ],
+      "data": {
+        "atom": "color(o2,red)",
+        "predicate_id": "p_color",
+        "source": "perception",
+        "value": 0.97,
+        "object_ids": [
+          "o2"
+        ]
+      }
+    },
+    {
+      "id": "f_triangle",
+      "kind": "fact",
+      "scope": {
+        "target_atom": null,
+        "step": 0,
+        "slot": null
+      },
+      "evaluation_context": "actual_forward",
+      "depends_on": [
+        "p_shape"
+      ],
+      "data": {
+        "atom": "shape(o2,triangle)",
+        "predicate_id": "p_shape",
+        "source": "perception",
+        "value": 0.97,
+        "object_ids": [
+          "o2"
+        ]
+      }
+    },
+    {
+      "id": "f_in1",
+      "kind": "fact",
+      "scope": {
+        "target_atom": null,
+        "step": 0,
+        "slot": null
+      },
+      "evaluation_context": "actual_forward",
+      "depends_on": [
+        "p_in"
+      ],
+      "data": {
+        "atom": "in(o1,img)",
+        "predicate_id": "p_in",
+        "source": "perception",
+        "value": 0.99,
+        "object_ids": [
+          "o1"
+        ]
+      }
+    },
+    {
+      "id": "f_in2",
+      "kind": "fact",
+      "scope": {
+        "target_atom": null,
+        "step": 0,
+        "slot": null
+      },
+      "evaluation_context": "actual_forward",
+      "depends_on": [
+        "p_in"
+      ],
+      "data": {
+        "atom": "in(o2,img)",
+        "predicate_id": "p_in",
+        "source": "perception",
+        "value": 0.99,
+        "object_ids": [
+          "o2"
+        ]
+      }
+    },
+    {
+      "id": "f_close",
+      "kind": "fact",
+      "scope": {
+        "target_atom": null,
+        "step": 0,
+        "slot": null
+      },
+      "evaluation_context": "actual_forward",
+      "depends_on": [
+        "p_close"
+      ],
+      "data": {
+        "atom": "closeby(o1,o2)",
+        "predicate_id": "p_close",
+        "source": "predicate_evaluation",
+        "value": 0.8,
+        "object_ids": [
+          "o1",
+          "o2"
+        ]
+      }
+    },
+    {
+      "id": "r1",
+      "kind": "rule",
+      "scope": {
+        "target_atom": null,
+        "step": null,
+        "slot": null
+      },
+      "evaluation_context": "static",
+      "depends_on": [
+        "p_in",
+        "p_close",
+        "p_target"
+      ],
+      "data": {
+        "active": true,
+        "role": "selected",
+        "head": "kp(X)",
+        "body": [
+          "in(A,X)",
+          "in(B,X)",
+          "closeby(A,B)"
+        ],
+        "meaning": "Two distinct objects in the image are close to each other.",
+        "predicate_ids": [
+          "p_in",
+          "p_close",
+          "p_target"
+        ],
+        "constraints": [
+          "A and B must be assigned distinct object slots."
+        ],
+        "slot_weights": [
+          {
+            "slot": 0,
+            "raw_logit": null,
+            "normalized_weight": 1.0
+          }
+        ]
+      }
+    },
+    {
+      "id": "g1",
+      "kind": "grounding",
+      "scope": {
+        "target_atom": "kp(img)",
+        "step": 0,
+        "slot": null
+      },
+      "evaluation_context": "actual_forward",
+      "depends_on": [
+        "r1",
+        "f_in1",
+        "f_in2",
+        "f_close"
+      ],
+      "data": {
+        "rule_id": "r1",
+        "bindings": {
+          "X": "img",
+          "A": "o1",
+          "B": "o2"
+        },
+        "body_fact_ids": [
+          "f_in1",
+          "f_in2",
+          "f_close"
+        ],
+        "body_product": 0.78408
+      }
+    },
+    {
+      "id": "cov",
+      "kind": "coverage",
+      "scope": {
+        "target_atom": null,
+        "step": null,
+        "slot": null
+      },
+      "evaluation_context": "static",
+      "depends_on": [],
+      "data": {
+        "complete": false,
+        "domain": "Displayed detected-object assignment for kp(img).",
+        "selection_method": "One illustrative assignment retained for this synthetic fixture.",
+        "shown_groundings": 1,
+        "total_groundings": 2,
+        "omitted_scope": "Other assignment and all aggregation outputs are omitted."
+      }
+    }
+  ]
+}

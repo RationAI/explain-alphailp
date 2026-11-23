@@ -1,0 +1,63 @@
+"""Small JSON LLM API adapter used by the audited explanation pipeline."""
+
+import json
+import os
+import shlex
+
+import requests
+
+
+def complete(cli, messages, response_schema=None):
+    key = os.environ.get(cli.api_key_env)
+    headers = {'Content-Type': 'application/json'}
+    if key:
+        headers['Authorization'] = 'Bearer ' + key
+    payload = {'model': cli.model, 'messages': messages, 'temperature': 0,
+               'max_tokens': getattr(cli, 'max_output_tokens', 3000),
+               'response_format': {'type': 'json_object'}}
+    endpoint = '/chat/completions'
+    if cli.provider == 'openai':
+        output_format = {'type': 'json_object'}
+        if response_schema is not None:
+            constrained = {key: value for key, value in response_schema.items()
+                           if key not in ('$schema', '$id')}
+            output_format = {'type': 'json_schema', 'name': 'alphailp_stage',
+                             'strict': True, 'schema': constrained}
+        endpoint = '/responses'
+        payload = {'model': cli.model, 'input': messages, 'store': False,
+                   'reasoning': {'effort': 'low'},
+                   'max_output_tokens': cli.max_output_tokens,
+                   'text': {'format': output_format}}
+    response = requests.post(cli.base_url.rstrip('/') + endpoint,
+                             headers=headers, json=payload, timeout=120)
+    if not response.ok:
+        raise RuntimeError(f'LLM HTTP {response.status_code}; check model, API key, and quota')
+    raw = response.json()
+    if cli.provider == 'openai':
+        if raw.get('status') != 'completed':
+            raise ValueError('OpenAI response incomplete or failed; no explanation accepted')
+        parts = [part for item in raw.get('output', []) if item.get('type') == 'message'
+                 for part in item.get('content', [])]
+        if any(part.get('type') == 'refusal' for part in parts):
+            raise ValueError('OpenAI declined this request; no explanation accepted')
+        content = ''.join(part['text'] for part in parts if part.get('type') == 'output_text')
+        return json.loads(content), raw
+    choice = raw['choices'][0]
+    if choice.get('finish_reason') == 'length':
+        raise ValueError('LLM response truncated; no explanation accepted')
+    return json.loads(choice['message']['content']), raw
+
+
+def load_key_file(path, env_name):
+    secret = path.read_text(encoding='utf-8').strip()
+    if secret.startswith('export '):
+        secret = secret[7:].strip()
+    if secret.startswith(env_name + '='):
+        secret = secret.split('=', 1)[1].strip()
+    try:
+        parts = shlex.split(secret)
+    except ValueError:
+        raise SystemExit('Invalid API key file format') from None
+    if len(parts) != 1 or not parts[0] or any(c.isspace() for c in parts[0]):
+        raise SystemExit('API key file must contain one key or a matching environment assignment')
+    os.environ[env_name] = parts[0]

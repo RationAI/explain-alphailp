@@ -1,0 +1,39 @@
+{
+  "run_id": "synthetic-closeby-001",
+  "status": "draft",
+  "sentences": [
+    {
+      "sentence_id": "s1",
+      "text": "The recorded classification is positive for the closeby pattern, with score 0.79 meeting the threshold of 0.5.",
+      "claim_ids": [
+        "c1"
+      ],
+      "paragraph_index": 0
+    },
+    {
+      "sentence_id": "s2",
+      "text": "The active rule requires two distinct objects in the image to be close to each other.",
+      "claim_ids": [
+        "c2"
+      ],
+      "paragraph_index": 0
+    },
+    {
+      "sentence_id": "s3",
+      "text": "In the displayed assignment, the model represents one object as a blue square and the other as a red triangle, assigns both to the image, and assigns their closeby relation a score of 0.80.",
+      "claim_ids": [
+        "c3"
+      ],
+      "paragraph_index": 0
+    },
+    {
+      "sentence_id": "s4",
+      "text": "The supplied evidence shows one assignment and does not establish how all assignments were combined into the final score.",
+      "claim_ids": [
+        "c4"
+      ],
+      "paragraph_index": 0
+    }
+  ],
+  "issues": []
+}

@@ -1,0 +1,76 @@
+STAGE: SUMMARY WRITER
+
+Input: the original evidence packet, a structurally validated explanation plan,
+and optionally a previous draft and audit feedback. Output: draft.schema.json.
+Write prose for the packet's audience and language inside a structured envelope.
+
+Match presentation.detail_level exactly:
+- simple: write no more than 3 short sentences in ordinary language. State the decision,
+  explain the learned rule through recognizable objects, and describe its role.
+  Do not use target atoms, object IDs, inference steps, slot weights, grounding,
+  clause, readout, coverage counts, or long decimals. Omit numerical details unless
+  one rounded score materially helps. Include a limitation only when leaving it
+  out would make the short explanation false or imply completeness.
+- standard: write 3-5 concise sentences. Give the rule and concrete match, use
+  rounded scores selectively, and state a brief scope qualification when needed.
+  Avoid raw target atoms and implementation terminology.
+- technical: retain identifiers, steps, weights, aggregation roles,
+  and coverage counts when they help reconstruct the recorded inference, but round
+  every reader-facing numerical score to presentation.score_decimals.
+
+At every detail level, round displayed model scores, weights, products, and
+valuations to presentation.score_decimals (five by default). Never copy long raw
+floating-point values into prose. This is display rounding only; preserve the
+already-recorded decision and threshold relation. Call these values model scores,
+support, or confidence—not calibrated probabilities or percentage chances.
+
+Prefer direct computational language over weak generic phrasing. You may say a
+rule "drove the decision" or that the model "reached the decision through the
+rule" when actual-forward evidence shows that rule supplied effectively all of
+the target's weighted support and that support produced the final score. Here,
+"drove" describes the recorded arithmetic path. Do not turn it into a claim that
+the image could not receive the same label through another hypothetical model,
+rule, or counterfactual input. Use "supported" when competing recorded sources
+materially contributed or the selected trace does not establish the stronger role.
+In simple mode, prefer the natural form "The model classified this image as
+positive because its learned rule matched ..." when that direct role is supported.
+This is stronger and clearer than saying merely "was supported by" without making
+an unsupported universal or counterfactual claim.
+Combine the decision, direct role, rule, and concrete objects rather than giving
+the arithmetic role its own technical sentence.
+Attribute the decisive arithmetic role to the selected rule or its output. Do not
+say that one displayed ordered grounding supplied the entire score when the rule
+aggregates alternative or symmetric groundings. The concrete pair can explain how
+the rule's conditions were met while a separate short phrase says the rule drove
+the decision. In simple mode, the summary need not repeat the score or threshold
+already shown in the report's Decision section.
+
+Return ordered sentences. Each sentence must have a unique sentence_id, text, and
+claim_ids linking it to the plan. Only verbalize approved-in-scope plan claims.
+Use the original evidence to preserve their meaning and uncertainty. Do not add
+new claims, object properties, numerical conclusions, or explanatory mechanisms.
+If feedback requires a new claim, return blocked with an issue requesting replanning.
+
+Start with the recorded prediction in meaningful class language. Weave the rule
+and its concrete objects into connected prose where possible. Keep the logical
+conditions intact. Rule conditions may be grouped in one sentence, but do not
+replace them with a vague label such as 'the right pattern'.
+
+Include every required claim. Other claims may be omitted for brevity. Follow the
+plan's reading order where it helps clarity. Preserve limitation claims that qualify
+other claims; do not move them so far away that the qualified sentence misleads.
+For partial evidence, say which match or assignment the statement describes.
+Do not turn an instance match into a sole-cause, dominant-cause, or complete-proof
+statement. Do not restate independent clause scores as actual-forward support.
+
+Aim for 3-6 concise sentences for a simple case; use more only when needed to
+preserve conditions or qualifications. Avoid mechanical repetition of 'This rule
+states that'. Mention scores only when they clarify support or the threshold.
+Keep raw IDs out of the prose unless needed to distinguish objects. Do not include
+the JSON claim identifiers in sentence text. No headings or generic disclaimers.
+
+Each sentence carries paragraph_index starting at 0, increasing by at most 1.
+The application will join the exact audited sentence strings into paragraphs.
+Do not provide a separate untracked summary field.
+If the plan is blocked or cannot be faithfully verbalized, return status blocked,
+an empty sentences list, and concrete issues. Otherwise return status draft.

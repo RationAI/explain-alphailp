@@ -221,3 +221,19 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# Local API credentials
+/api
+
+# Pinned upstream checkout, its virtual environment, and training runs
+/alphailp/
+
+# Generated inference and LLM report bundles
+/explanations/
+
+# Training outputs are local by default. Keep the curated shortcut checkpoint
+# needed by the README so fresh users can run inference without retraining.
+/checkpoints/**
+!/checkpoints/twopairs/
+!/checkpoints/twopairs/shortcut-seed-42/
+!/checkpoints/twopairs/shortcut-seed-42/**

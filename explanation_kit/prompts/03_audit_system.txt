@@ -14,6 +14,15 @@ Check specifically:
 - Are weights, grounding products, per-clause evaluations, and final scores used
   according to their meanings, contexts, steps, and slots?
 - Does the sentence preserve complete rule conditions and consistent bindings?
+- Does it preserve every explicit grounding constraint, including distinct-constant
+  assignment? Reject claims that variables may coincide when the rule record says
+  they receive distinct constants.
+- For every named bound object, do its stated color and shape agree with the exact
+  grounding, object description, and cited facts? Reject attributes transferred from
+  another object or inferred solely from a rule constant when perception records
+  describe a different highest-scoring attribute.
+- Is an evaluated low-product grounding misleadingly called a "match" even though
+  the evidence does not support the complete conjunction strongly?
 - Are evaluated predicates distinguished from logical derivations?
 - Do combination claims have actual-forward evidence?
 - Are partial groundings or selected rules wrongly generalized to all alternatives?
@@ -25,7 +34,7 @@ Check specifically:
   produced the final score? Treat this as arithmetic-path wording, not an automatic
   counterfactual claim. Reject "only because" unless exclusivity is actually proved.
 - Apply the same test to the simple construction "classified as positive because
-  its learned rule matched". Accept it when it accurately summarizes the recorded
+  its active rule matched". Accept it when it accurately summarizes the recorded
   arithmetic path; do not weaken it merely because causal language can be abused
   in other contexts.
 - Does the narrative omit a qualification whose absence makes an included claim

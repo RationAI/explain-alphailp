@@ -6,7 +6,7 @@ Write prose for the packet's audience and language inside a structured envelope.
 
 Match presentation.detail_level exactly:
 - simple: write no more than 3 short sentences in ordinary language. State the decision,
-  explain the learned rule through recognizable objects, and describe its role.
+  explain the active model rule through recognizable objects, and describe its role.
   Do not use target atoms, object IDs, inference steps, slot weights, grounding,
   clause, readout, coverage counts, or long decimals. Omit numerical details unless
   one rounded score materially helps. Include a limitation only when leaving it
@@ -33,7 +33,7 @@ the image could not receive the same label through another hypothetical model,
 rule, or counterfactual input. Use "supported" when competing recorded sources
 materially contributed or the selected trace does not establish the stronger role.
 In simple mode, prefer the natural form "The model classified this image as
-positive because its learned rule matched ..." when that direct role is supported.
+positive because its active rule matched ..." when that direct role is supported.
 This is stronger and clearer than saying merely "was supported by" without making
 an unsupported universal or counterfactual claim.
 Combine the decision, direct role, rule, and concrete objects rather than giving
@@ -51,6 +51,17 @@ Use the original evidence to preserve their meaning and uncertainty. Do not add
 new claims, object properties, numerical conclusions, or explanatory mechanisms.
 If feedback requires a new claim, return blocked with an issue requesting replanning.
 
+Before writing an object-level sentence, verify each variable-to-object binding
+against the exact grounding, object description, and body facts cited by the claim.
+Do not transfer a color, shape, or relation from one bound object to another. Do not
+describe a bound object as a rule's color constant when its cited perception record
+describes a different highest-scoring color; instead describe the evaluated condition
+and its support when that distinction matters. Preserve all recorded grounding
+constraints. Never say variables may refer to the same object when the rule record
+says they are assigned distinct constants. Duplicate detector IDs are distinct
+logical objects in the recorded inference even if an external viewer may recognize
+them as one physical object.
+
 Start with the recorded prediction in meaningful class language. Weave the rule
 and its concrete objects into connected prose where possible. Keep the logical
 conditions intact. Rule conditions may be grouped in one sentence, but do not
@@ -60,6 +71,8 @@ Include every required claim. Other claims may be omitted for brevity. Follow th
 plan's reading order where it helps clarity. Preserve limitation claims that qualify
 other claims; do not move them so far away that the qualified sentence misleads.
 For partial evidence, say which match or assignment the statement describes.
+Call it a "match" only when the cited evidence supports the complete rule body;
+otherwise use "displayed assignment" or "evaluated grounding."
 Do not turn an instance match into a sole-cause, dominant-cause, or complete-proof
 statement. Do not restate independent clause scores as actual-forward support.
 

@@ -1,10 +1,33 @@
 """Small JSON LLM API adapter used by the audited explanation pipeline."""
 
+import argparse
 import json
 import os
+from pathlib import Path
 import shlex
 
 import requests
+
+
+def add_connection_args(parser):
+    keys = parser.add_mutually_exclusive_group()
+    keys.add_argument('--api-key-file', type=Path, default=argparse.SUPPRESS)
+    keys.add_argument('--no-api-key-file', dest='api_key_file', action='store_const', const=None,
+                      default=argparse.SUPPRESS, help='Use only the key environment variable, or a keyless local endpoint')
+    parser.add_argument('--provider', choices=['openai', 'compatible'], default='openai')
+    parser.add_argument('--model', default='gpt-6-luna')
+    parser.add_argument('--base-url')
+    parser.add_argument('--api-key-env')
+    parser.add_argument('--max-output-tokens', type=int, default=8000)
+
+
+def configure_api(args):
+    if not hasattr(args, 'api_key_file'):
+        args.api_key_file = Path(__file__).resolve().parents[1] / 'api' if args.provider == 'openai' else None
+    args.base_url = args.base_url or ('https://api.openai.com/v1' if args.provider == 'openai' else 'http://localhost:11434/v1')
+    args.api_key_env = args.api_key_env or ('OPENAI_API_KEY' if args.provider == 'openai' else 'LLM_API_KEY')
+    if args.max_output_tokens < 1:
+        raise ValueError('max-output-tokens must be positive')
 
 
 def complete(cli, messages, response_schema=None):

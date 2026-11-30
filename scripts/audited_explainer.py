@@ -10,7 +10,7 @@ from pathlib import Path
 import shutil
 import sys
 
-from llm_api import complete, load_key_file
+from llm_api import add_connection_args, complete, configure_api, load_key_file
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
@@ -24,12 +24,14 @@ def save(path, value):
     path.write_text(json.dumps(value, indent=2, allow_nan=False) + '\n', encoding='utf-8')
 
 
-def render_report(folder, packet, result, image_path=None):
+def render_report(folder, packet, result, image_path=None, predictor_name=None):
     lines = ['# Model decision report', '']
     if image_path:
         name = 'image' + image_path.suffix.lower()
         shutil.copy2(image_path, folder / name)
         lines += [f'![Input image]({name})', '']
+    if predictor_name:
+        lines += ['## Predictor', '', f'`{predictor_name}`', '']
     if result['status'] == 'blocked':
         lines += ['## Validation failure', '', result['text'], '']
     else:
@@ -64,7 +66,9 @@ def render_report(folder, packet, result, image_path=None):
     (folder / 'report.md').write_text('\n'.join(lines), encoding='utf-8')
 
 
-def print_terminal_result(result, report_path):
+def print_terminal_result(result, report_path, predictor_name=None):
+    if predictor_name:
+        print(f'Predictor: {predictor_name}')
     print(f'{result["status"]}: {report_path}')
     print()
     print('Summary:')
@@ -105,7 +109,8 @@ def run_pipeline(packet, cli, folder, image_path=None):
             raise ValueError('Empty prompt: ' + name)
         (prompt_dir / name).write_text(text, encoding='utf-8')
     hashes = {name: hashlib.sha256((prompt_dir / name).read_bytes()).hexdigest() for name in PROMPT_NAMES}
-    manifest = {'model': cli.model, 'provider': cli.provider, 'base_url': cli.base_url,
+    manifest = {'model': cli.model, 'predictor': getattr(cli, 'predictor_name', None),
+                'provider': cli.provider, 'base_url': cli.base_url,
                 'max_output_tokens': cli.max_output_tokens, 'max_repairs': 1,
                 'summary_level': cli.summary_level, 'score_decimals': 5,
                 'audit_policy': audit_policy,
@@ -155,34 +160,18 @@ def run_pipeline(packet, cli, folder, image_path=None):
     save(folder / 'result.json', result)
     # No additional model call, rewriting, or stripping of accepted sentences.
     (folder / 'summary.txt').write_text(result['text'], encoding='utf-8')
-    render_report(folder, packet, result, image_path)
+    render_report(folder, packet, result, image_path,
+                  getattr(cli, 'predictor_name', None))
     return result
 
 
 def add_api_args(parser):
     parser.add_argument('--prompt-dir', type=Path, default=PROMPTS)
-    keys = parser.add_mutually_exclusive_group()
-    keys.add_argument('--api-key-file', type=Path, default=argparse.SUPPRESS)
-    keys.add_argument('--no-api-key-file', dest='api_key_file', action='store_const', const=None,
-                      default=argparse.SUPPRESS, help='Use only the key environment variable, or a keyless local endpoint')
-    parser.add_argument('--provider', choices=['openai', 'compatible'], default='openai')
-    parser.add_argument('--model', default='gpt-6-luna')
-    parser.add_argument('--base-url')
-    parser.add_argument('--api-key-env')
-    parser.add_argument('--max-output-tokens', type=int, default=8000)
+    add_connection_args(parser)
     parser.add_argument('--summary-level', choices=['simple', 'standard', 'technical'],
                         default='simple', help='Reader-facing summary detail (default: simple)')
     parser.add_argument('--audit-policy', choices=['flagged', 'strict'], default='flagged',
                         help='Show audit-rejected drafts with findings, or replace them with fallback text')
-
-
-def configure_api(args):
-    if not hasattr(args, 'api_key_file'):
-        args.api_key_file = ROOT / 'api' if args.provider == 'openai' else None
-    args.base_url = args.base_url or ('https://api.openai.com/v1' if args.provider == 'openai' else 'http://localhost:11434/v1')
-    args.api_key_env = args.api_key_env or ('OPENAI_API_KEY' if args.provider == 'openai' else 'LLM_API_KEY')
-    if args.max_output_tokens < 1:
-        raise ValueError('max-output-tokens must be positive')
 
 
 def main():

@@ -55,15 +55,73 @@ Verify the environment:
 alphailp/.venv/bin/pip check
 ```
 
-## 3. Train on Kandinsky TwoPairs
+## 3. Download the full TwoPairs data and train
 
-Use this repository's wrapper rather than running the upstream `train.py`
-directly. It sets all random seeds, runs one experiment, and saves the learned
-weights, generated clauses, configuration, seed, and AlphaILP revision:
+AlphaILP bundles only 65 TwoPairs images. In that small sample, the condition
+"a same-shape, different-color pair exists" separates every positive and
+negative image, so it cannot test whether a model learned the full four-object
+definition. The curated `shortcut-seed-42` checkpoint intentionally preserves
+that faulty model for explanation experiments.
+
+Download the separately published
+[Kandinsky Patterns collection](https://github.com/human-centered-ai-lab/dat-kandinsky-patterns/tree/master/twopairs-with-same-and-different-colors)
+and create a reproducible 80/10/10 split without changing the AlphaILP
+checkout:
+
+```bash
+python scripts/download_twopairs.py
+```
+
+This pins the source data revision, downloads 1,000 positive and 1,000 negative
+images, and creates:
+
+```text
+datasets/twopairs-full/
+├── train/    # 800 positive, 800 negative
+├── val/      # 100 positive, 100 negative
+├── test/     # 100 positive, 100 negative
+└── manifest.json
+```
+
+The manifest records the source revision, split seed, assignment, and SHA-256
+of every image. Downloaded data is ignored by Git. The source repository does
+not declare a license at the pinned revision; check the dataset authors' terms
+before redistributing it.
+
+Train against the prepared data:
 
 ```bash
 source alphailp/.venv/bin/activate
-python scripts/train_twopairs.py --seed 42 --output checkpoints/twopairs/four-object-seed-42
+python scripts/train_twopairs.py \
+  --dataset-dir datasets/twopairs-full \
+  --seed 42 \
+  --output checkpoints/twopairs/full-seed-42 \
+  --save-every 10 \
+  -- --epochs 101
+```
+
+Use this wrapper rather than running upstream `train.py` directly. It redirects
+only image loading to the project-owned dataset while continuing to use
+AlphaILP's original TwoPairs logical language. It sets all random seeds, runs
+one experiment, and saves the learned weights, generated clauses,
+configuration, dataset manifest, seed, and AlphaILP revision.
+
+The wrapper also corrects an upstream optimization issue without modifying the
+AlphaILP checkout. The original loop calls `loss.backward()` and
+`optimizer.step()` but never clears gradients, causing accumulation across
+batches and rapid clause-softmax saturation. The wrapper uses an RMSprop variant
+that clears gradients after each update, which is equivalent to clearing them
+before the next backward pass. Checkpoints record this behavior as
+`optimizer_gradient_reset: after_each_step`.
+
+To reproduce an experiment on AlphaILP's tiny bundled sample, omit
+`--dataset-dir`. This is useful for the shortcut study but should not be treated
+as evidence that the full TwoPairs definition was learned:
+
+```bash
+python scripts/train_twopairs.py \
+  --seed 42 \
+  --output checkpoints/twopairs/small-sample-seed-42
 ```
 
 The wrapper explicitly uses `--n-obj 4`. This is required by the TwoPairs
@@ -72,23 +130,131 @@ color and the other pair has different colors. AlphaILP's upstream training
 script defaults to two object variables, which cannot express that definition
 and can learn the shortcut "a same-shape, different-color pair exists."
 
-The default output is:
+The full-data output is written throughout training:
 
 ```text
-checkpoints/twopairs/four-object-seed-42/
-├── model.pt
-├── clauses.txt
-└── config.json
+checkpoints/twopairs/full-seed-42/
+├── latest.pt          # atomically replaced after every completed epoch
+├── epochs/
+│   ├── epoch-0010.pt
+│   ├── epoch-0020.pt
+│   └── ...
+├── model.pt           # final predictor, written after all epochs
+├── clauses.txt        # final selected clauses
+└── config.json        # final metadata
 ```
+
+`latest.pt` and every numbered snapshot are complete inference-ready
+checkpoints, not merely weight fragments. If training is interrupted, explain
+the most recently completed epoch directly with `--checkpoint`:
+
+```bash
+python scripts/explain_image.py IMAGE \
+  --checkpoint checkpoints/twopairs/full-seed-42/latest.pt \
+  --output explanations/intermediate-full-model
+```
+
+`latest.pt` is saved through an atomic replacement, so interruption during a
+write leaves the preceding completed epoch intact. `--save-every N` controls
+the retained numbered history; it does not change the every-epoch update of
+`latest.pt`. A partial output directory is never silently overwritten by a new
+training run.
 
 Use `--cuda --device 0` to train on the first supported NVIDIA GPU. Additional
 AlphaILP options can be placed after `--`, for example:
 
 ```bash
-python scripts/train_twopairs.py --seed 42 --output checkpoints/twopairs/four-object-20epochs -- --epochs 20
+python scripts/train_twopairs.py \
+  --dataset-dir datasets/twopairs-full \
+  --seed 42 \
+  --output checkpoints/twopairs/full-20epochs \
+  -- --epochs 20
 ```
 
-Training logs are written beneath `alphailp/runs/`.
+Full-data training is substantially slower than the bundled 25-image training
+split. Training logs are written beneath `alphailp/runs/`.
+
+### Multi-run validation sweep
+
+For model selection across multiple random seeds and every epoch, use the sweep
+runner instead of manually choosing a checkpoint:
+
+```bash
+python scripts/train_twopairs_sweep.py \
+  --runs 5 \
+  --epochs 10 \
+  --base-seed 0 \
+  --dataset-dir datasets/twopairs-full \
+  --output checkpoints/twopairs/sweep-5x10
+```
+
+For every run, the wrapper evaluates each completed epoch on validation data,
+calibrates its decision threshold there, and keeps `best.pt`. The sweep then
+copies the global validation winner to:
+
+```text
+checkpoints/twopairs/sweep-5x10/
+├── best.pt
+├── best.json
+├── summary.json
+├── sweep-config.json
+├── progress.json
+├── run-000-seed-0/
+├── run-001-seed-1/
+└── ...
+```
+
+The predeclared primary metric is validation balanced accuracy. Validation BCE,
+then earlier run and epoch, break exact ties. No clause is filtered by its
+wording or resemblance to the known definition. `summary.json` retains every
+run's best score plus the mean and population standard deviation; the best run
+must not be reported alone as the experimental result.
+
+The sweep suppresses test evaluation during selection. After it finishes,
+evaluate the selected checkpoint once:
+
+```bash
+python scripts/evaluate_checkpoint.py \
+  --checkpoint checkpoints/twopairs/sweep-5x10/best.pt \
+  --dataset-dir datasets/twopairs-full \
+  --split test
+```
+
+Explain that selected model with:
+
+```bash
+python scripts/explain_image.py IMAGE \
+  --checkpoint checkpoints/twopairs/sweep-5x10/best.pt \
+  --output explanations/sweep-best
+```
+
+Five ten-epoch CPU runs take roughly three to four hours on the machine used for
+this project. The current test split has already been used during exploratory
+diagnosis; reserve or generate a fresh test set before treating a future result
+as confirmatory research evidence.
+
+### Manually specified reference model
+
+For a model whose logical clause exactly implements the published TwoPairs
+definition, create the separately labelled oracle:
+
+```bash
+python scripts/create_twopairs_oracle.py
+```
+
+This keeps only the exact clause requiring four distinct objects in two disjoint
+same-shape pairs, with equal colors in one pair and different colors in the
+other. The clause is specified manually; it is not a learned result and must not
+be reported as one. The neural YOLO perception weights come from the compatible
+`full-seed-42` checkpoint, and the decision threshold is calibrated using only
+the full dataset's validation split. The training sweep is unaffected.
+
+Use the resulting reference model like any other named predictor:
+
+```bash
+python scripts/evaluate_checkpoint.py --predictor oracle --split test
+python scripts/explain_image.py IMAGE --predictor oracle --output explanations/oracle
+```
 
 ## 4. Load and evaluate a trained model
 
@@ -97,10 +263,20 @@ loads the learned state, and evaluates it without retraining:
 
 ```bash
 source alphailp/.venv/bin/activate
-python scripts/evaluate_checkpoint.py \
-  checkpoints/twopairs/shortcut-seed-42/model.pt \
-  --split test
+python scripts/evaluate_checkpoint.py --predictor shortcut --split test
+python scripts/evaluate_checkpoint.py --predictor full --split test
 ```
+
+Named predictors are defined in `predictors.json`. The `shortcut` entry uses the
+preserved checkpoint and AlphaILP's bundled sample; the `full` entry uses the
+new checkpoint and full dataset automatically. List their availability with:
+
+```bash
+python scripts/evaluate_checkpoint.py --list-predictors
+```
+
+For an unregistered model, use `--checkpoint PATH` and optionally
+`--dataset-dir PATH`.
 
 ## 5. Explain an image: plan, write, audit
 
@@ -111,13 +287,129 @@ explanation kit. From the repository root:
 source alphailp/.venv/bin/activate
 python -m pip install -r requirements-alphailp.txt
 python scripts/explain_image.py \
-  checkpoints/twopairs/shortcut-seed-42/model.pt \
   examples/twopairs-shortcut-counterexample.png \
+  --predictor shortcut \
   --output explanations/audited-counterexample
 ```
 
-It uses the OpenAI key in the ignored `api` file (or `OPENAI_API_KEY`) and the
-existing `gpt-6-luna` default. Override the model with `--model`. Choose a new
+Run the full-data model on the same image by changing only the predictor and
+output directory:
+
+```bash
+python scripts/explain_image.py \
+  examples/twopairs-shortcut-counterexample.png \
+  --predictor full \
+  --output explanations/full-model-counterexample
+```
+
+Both report bundles identify the selected predictor, checkpoint hash, image
+hash, decision, and explanation evidence. The two checkpoints remain separate;
+selecting one never overwrites the other. Use `--list-predictors` to see whether
+each named checkpoint is ready, or `--checkpoint PATH` for an unregistered
+checkpoint.
+
+For targeted comparisons, use the curated cases in
+[`examples/twopairs-test-images/`](examples/twopairs-test-images/README.md).
+They include positives, negatives that isolate each incomplete learned rule,
+an overlapping-pair case, and the earlier out-of-distribution shortcut example.
+
+Generate resumable, audited comparison reports for every curated image using
+the small-dataset model, full-dataset sweep winner, and oracle:
+
+```bash
+python scripts/explain_twopairs_suite.py \
+  --output explanations/twopairs-model-comparison \
+  --summary-level standard
+```
+
+If the command is interrupted, rerun it with `--resume`; completed inference and
+LLM calls are reused.
+
+For a standalone CXAI report, run the clause explainer from the same environment.
+
+```bash
+python scripts/explain_clauses.py \
+  examples/twopairs-test-images/04-negative-two-same-color-pairs.png \
+  --predictor big \
+  --output explanations/clause-xai-example
+```
+
+Open `report.md` for the prediction, clause formulas, attributions, and
+highlighted assignments. The default shows all clauses and highlights each
+clause's strongest eligible assignment at the final update. Use
+`--occurrence contribution` to highlight the eligible row with the largest
+contribution across updates. Use `--top-k K` or `--coverage 0.95` to display
+a subset ranked by cumulative clause attribution. Coverage for this option
+is measured against the sum of all clause attributions.
+
+Attributions account for direct updates of the target score. Each clause's
+contribution separates into encoded row contributions and clause-local
+smoothing. The prediction table also accounts for background contributions
+and smoothing from the slot and valuation updates. Its percentages are
+relative to the prediction score.
+
+The symbolic formula includes persistence and finite rule applications
+through both programs. Each highlighted assignment shows recovered
+bindings, initial supporting fact scores, and unresolved requirements.
+The machine-readable `xai.json` preserves the provenance and the contribution
+of every encoded row at every update. This command runs locally without an
+LLM or API key. [Formal specification](alpha-ilp-and-clause-xai.md)
+
+### Hierarchical LLM explanation of CXAI output
+
+Run the language agents on the `xai.json` produced above.
+
+```bash
+python scripts/explain_cxai.py explanations/clause-xai-example/xai.json \
+  --output explanations/hierarchical-example \
+  --summary-level standard --audit
+```
+
+The workflow adapts [LLEXICORP](https://arxiv.org/html/2511.02720v1) to clause
+concepts. The labeling agent reads each clause’s formula and symbolic definitions.
+The contextualization agent explains its selected occurrence from the bindings,
+localized objects, and supporting facts. The synthesis agent connects these
+interpretations to the recorded decision and score breakdown.
+
+Open `report.md` for the image, binary decision, summary, and concept
+explanations. The summary also prints in the terminal. `evidence.json` contains
+the projected CXAI evidence. `explanation.json` contains the stage outputs and
+the evidence IDs each claim cites. The pipeline sends structured CXAI evidence
+and stage text to the LLM endpoint. The images and overlays stay local.
+
+Use `--summary-level simple`, `standard`, or `technical` to set the detail of
+the prose. Edit the prompts in `explanation_kit/prompts/cxai/` or supply a
+`--prompt-dir`. The three stages use the same API settings as the image
+explainer below. `--audit` adds a fourth call for semantic fidelity and shows
+any findings alongside the draft. IDs and score totals are checked in code.
+Use `--dry-run` to export the agent evidence with zero API calls.
+
+#### Controlled TwoPairs diagnostics
+
+Run the five hand-specified rules against the seven supplied
+[diagnostic scenes](examples/twopairs-diagnostics/README.md).
+
+```bash
+python scripts/run_twopairs_diagnostics.py --output explanations/twopairs-diagnostics
+```
+
+The suite uses exact scene annotations as inputs to AlphaILP’s fact converter.
+It saves the reasoner executions, CXAI reports, hierarchical LLM reports, and a
+matrix linking each case. An independent exhaustive task check appears below
+each generated explanation. The suite also checks five image interventions,
+three nuisance controls, and seven corrupted evidence reports.
+
+Use `--evidence-only` for the reasoner, CXAI, and control reports without API
+calls. Rerunning the command reuses completed reports for the same model,
+prompts, and summary level. Use `--case M2/I4` to regenerate a specific LLM
+report. Each case runs contextualization, synthesis, and audit. Labeling is
+shared across cases with the same formula evidence.
+
+### Inference-trace LLM reports
+
+For LLM reports, the explainer uses the OpenAI key in the ignored `api` file (or `OPENAI_API_KEY`) and the
+existing `gpt-6-luna` default. `--model` selects the LLM writer; `--predictor`
+selects the AlphaILP classifier. Choose a new
 output directory for each run. Open `explanations/audited-counterexample/report.md`
 to see the input image, binary decision, and explanation. No training is required.
 The command also prints the final summary in the terminal after the report path.
@@ -126,13 +418,13 @@ Choose how technical the reader-facing summary should be:
 
 ```bash
 # 2-3 plain-language sentences (default)
-python scripts/explain_image.py CHECKPOINT IMAGE --summary-level simple --output OUTPUT
+python scripts/explain_image.py IMAGE --predictor NAME --summary-level simple --output OUTPUT
 
 # Concise explanation with selected rounded scores and a scope qualification
-python scripts/explain_image.py CHECKPOINT IMAGE --summary-level standard --output OUTPUT
+python scripts/explain_image.py IMAGE --predictor NAME --summary-level standard --output OUTPUT
 
 # Exact atoms and object IDs; scores rounded to five decimals; weights, steps, and coverage
-python scripts/explain_image.py CHECKPOINT IMAGE --summary-level technical --output OUTPUT
+python scripts/explain_image.py IMAGE --predictor NAME --summary-level technical --output OUTPUT
 ```
 
 Simple summaries may say that a learned rule *drove* the decision when the actual
@@ -161,8 +453,8 @@ Add `--dry-run` to run inference and validate/export evidence without API calls:
 
 ```bash
 python scripts/explain_image.py \
-  checkpoints/twopairs/shortcut-seed-42/model.pt \
   alphailp/data/kandinsky/twopairs/test/false/000000.png \
+  --predictor shortcut \
   --dry-run --output explanations/negative-evidence
 ```
 
@@ -185,8 +477,8 @@ The calls are:
 Code renders the accepted writer sentences unchanged, joining them into
 paragraphs. There is no summarizer after auditing. One repair round is allowed:
 writer repair takes 5 total calls; planner repair takes 6. Every revised draft is
-audited again. If the writer
-blocks an unsupported plan before drafting, its findings go back to the planner
+audited again. If the writer blocks an unsupported plan before drafting, its
+findings go back to the planner
 within the same one-repair budget; a successful recovery takes 5 calls. Fallback
 reports show the reason and stage findings separately from the summary. Invalid
 responses, API failures, or exhausted

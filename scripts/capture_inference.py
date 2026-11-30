@@ -7,7 +7,7 @@ wrapped while forward runs and always restored. No upstream files are edited.
 import torch
 
 
-def capture_forward(model, image):
+def capture_forward(model, image, *, capture_detector_rows=False):
     import infer
     from torch_utils import logsumexp
 
@@ -22,6 +22,9 @@ def capture_forward(model, image):
             observed[name] = copy(output)
         return hook
 
+    def observe_detector_rows(module, inputs):
+        observed['detector_rows'] = copy(inputs[0])
+
     def softor(xs, dim=0, gamma=0.01):
         output = original(xs, dim=dim, gamma=gamma)
         inputs = xs if torch.is_tensor(xs) else torch.stack(xs, dim)
@@ -34,6 +37,8 @@ def capture_forward(model, image):
     try:
         handles = [model.pm.register_forward_hook(observe('Z')),
                    model.fc.register_forward_hook(observe('V0'))]
+        if capture_detector_rows:
+            handles.append(model.pm.preprocess.register_forward_pre_hook(observe_detector_rows))
         infer.softor = softor
         with torch.no_grad():
             output = model(image)
@@ -86,7 +91,7 @@ def capture_forward(model, image):
     equal(current, output.cpu())
     if position != len(events):
         raise ValueError('Unexpected operations in captured inference')
-    return output, {'Z': observed['Z'], 'V0': observed['V0'], 'VT': copy(output),
+    return output, {**observed, 'VT': copy(output),
                     'I': copy(im.I), 'I_bk': copy(im.I_bk) if im.I_bk is not None else None,
                     'W': copy(im.W), 'weights': weights, 'steps': steps,
                     'atoms': [str(a) for a in model.atoms],

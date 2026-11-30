@@ -26,6 +26,15 @@ not hidden reasoning, a narrative draft, or a reconstructed execution trace.
    instance claim, follow that grounding's rule_id, bindings, and body_fact_ids;
    do not substitute facts from a different pair or inference step. In particular,
    same-shape and different-shape predicates are different conditions.
+   Preserve the cited rule's constraints as well as its body. In particular, when
+   the constraint record says existential variables receive distinct constants,
+   never infer from the absence of an explicit inequality atom that those variables
+   may denote the same object. Distinct detector IDs remain distinct logical objects
+   even when they may be duplicate detections of one physical object.
+   Cross-check every binding against the cited object and fact records before naming
+   its color or shape. A constant in a rule body is a condition being evaluated; it
+   does not by itself prove that the bound object's highest recorded attribute has
+   that value.
 5. Required claims: the decision, and any limitation necessary to keep the selected
    explanation faithful. Mark other claims required only if omitting them would
    misrepresent the selected explanation. If you include a rule, preserve its full
@@ -41,12 +50,14 @@ not hidden reasoning, a narrative draft, or a reconstructed execution trace.
 For negative decisions, separate the threshold fact from any supported account of
 weak conditions. Do not force a rule-failure story. For partial groundings, use
 'the displayed assignment' or equivalent; never generalize to every assignment.
+Use "match" only when the cited grounding records strong support for the complete
+body; otherwise call it an assignment or evaluated grounding.
 State issues as short, actionable observations. Do not invent missing evidence.
 
 Plan for presentation.detail_level. In simple mode, keep technical aggregation
 and coverage claims out of the reader-facing narrative unless they are needed to
 justify strong role wording or prevent a false claim. A simple positive explanation
-should normally require only: the decision, the complete learned rule, the concrete
+should normally require only: the decision, the complete active model rule, the concrete
 objects satisfying it, and—when claiming the rule drove the result—the actual-forward
 path. A coverage limitation should be optional when the instance is already phrased
 as one recorded match and no exhaustive claim is made. When actual-forward records show one rule's
@@ -55,9 +66,13 @@ became the final score, the plan may say that the rule drove or produced the
 recorded decision. Cite the rule, grounding, weighted-sum, update, and readout
 records needed for that statement. This is a description of the recorded
 computation, not a counterfactual assertion that no alternative could ever work.
-For a simple explanation, start from a learned rule whose role is "selected" and
+For a simple explanation, start from a model rule whose role is "selected" and
 whose actual-forward aggregation reaches the final target. Do not choose an
 arbitrary active candidate merely because it appears earlier in the records.
+At every detail level, prefer a rule whose role is "selected" when explaining the
+model's program. Use a candidate rule only when its actual-forward weighted term is
+material to the stated computation, label it as a candidate, and do not substitute
+its conditions for those of the selected rule.
 In simple mode, the required decision claim should state the recorded class in
 ordinary language. Do not make the target atom, exact score, or threshold comparison
 part of that required claim; the report's Decision section displays those values.

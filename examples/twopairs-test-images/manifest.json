@@ -1,0 +1,128 @@
+{
+  "format_version": 1,
+  "task_definition": "Four distinct objects form two disjoint same-shape pairs; one pair has the same color and the other has different colors.",
+  "labels_are": "dataset_or_construction_ground_truth_not_model_predictions",
+  "oracle_test_evaluation": {
+    "checkpoint_sha256": "456c48edea241a83108fe2605d12afc32c69b0ce79fcf3cac1e90b33895ede4a",
+    "threshold": 0.06970364600419998,
+    "correct": 179,
+    "total": 200,
+    "false_positives": 10,
+    "false_negatives": 11
+  },
+  "images": [
+    {
+      "file": "01-positive-canonical.png",
+      "expected_label": "positive",
+      "source": "datasets/twopairs-full/test/true/000030.png",
+      "source_kind": "official_test_split",
+      "sha256": "137d9c3d1cc17b225d701e4e1700fa190a221c242c09c571b22fe6042fcf9d4c"
+    },
+    {
+      "file": "02-positive-all-circles.png",
+      "expected_label": "positive",
+      "source": "datasets/twopairs-full/test/true/000104.png",
+      "source_kind": "official_test_split",
+      "sha256": "16dc56001b5ff05ecd4cc9720227ac15abdc74251a40886f04f0e0830080f680"
+    },
+    {
+      "file": "03-positive-circles-and-squares.png",
+      "expected_label": "positive",
+      "source": "datasets/twopairs-full/test/true/000099.png",
+      "source_kind": "official_test_split",
+      "sha256": "92d92eedd36f2c985ee425a7036a7082781a51400cec71e320ea4a5b32f48c5b"
+    },
+    {
+      "file": "04-negative-two-same-color-pairs.png",
+      "expected_label": "negative",
+      "source": "datasets/twopairs-full/test/false/000050.png",
+      "source_kind": "official_test_split",
+      "probes": ["101_epoch_dominant_incomplete_rule"],
+      "sha256": "3dcf38e04bd0e262cb23bb6af95875be0a6d250489bfd7ec42f2c2f53f16a4b9"
+    },
+    {
+      "file": "05-negative-two-different-color-pairs.png",
+      "expected_label": "negative",
+      "source": "datasets/twopairs-full/test/false/000078.png",
+      "source_kind": "official_test_split",
+      "probes": ["101_epoch_secondary_incomplete_rule"],
+      "sha256": "1a022b44fd21f4ab9155ca0ef899c4543f56bb3d6fb0399854b0f64d2f3e5437"
+    },
+    {
+      "file": "06-negative-overlapping-pairs-only.png",
+      "expected_label": "negative",
+      "source": "datasets/twopairs-full/test/false/000019.png",
+      "source_kind": "official_test_split",
+      "probes": ["pair_disjointness"],
+      "sha256": "9463fda8fb1cc4462a8c6d062510341df4fddc4218775d736402f95bef7d1464"
+    },
+    {
+      "file": "07-negative-only-one-different-color-pair.png",
+      "expected_label": "negative",
+      "source": "datasets/twopairs-full/test/false/000039.png",
+      "source_kind": "official_test_split",
+      "probes": ["single_pair_shortcut"],
+      "sha256": "e429135a744636acf9b2d0d800383ed02a867a1173a5e0017a93af0ebe224832"
+    },
+    {
+      "file": "08-negative-three-squares-one-triangle.png",
+      "expected_label": "negative",
+      "source": "datasets/twopairs-full/test/false/000051.png",
+      "source_kind": "official_test_split",
+      "probes": ["pair_disjointness", "same_color_pair_insufficient"],
+      "sha256": "2479337b542e4502f591a408555c770f90d0395cbc618fa6d1b9e0ddb6265c72"
+    },
+    {
+      "file": "09-negative-two-object-shortcut-ood.png",
+      "expected_label": "negative",
+      "source": "examples/twopairs-shortcut-counterexample.png",
+      "source_kind": "synthetic_out_of_distribution",
+      "probes": ["old_two_object_shortcut"],
+      "sha256": "e1d91075484903effaba5f61e369e3edafe54cb7a4a529d5d4c6237330a52fbf"
+    },
+    {
+      "file": "10-oracle-false-positive-duplicate-detection.png",
+      "expected_label": "negative",
+      "oracle_decision": "positive",
+      "oracle_score": 0.7689768075942993,
+      "source": "datasets/twopairs-full/test/false/000669.png",
+      "source_kind": "official_test_split",
+      "failure_mode": "duplicate_object_detection",
+      "llm_explanation": "ORACLE_FAILURES.md#10--false-positive-caused-by-a-duplicate-detection",
+      "sha256": "bb9bfbc06f48e6558cf379f5c2b1b13fb1b104b715022e4cac282b7791ef5f97"
+    },
+    {
+      "file": "11-oracle-false-positive-duplicate-detection.png",
+      "expected_label": "negative",
+      "oracle_decision": "positive",
+      "oracle_score": 0.41696402430534363,
+      "source": "datasets/twopairs-full/test/false/000945.png",
+      "source_kind": "official_test_split",
+      "failure_mode": "duplicate_object_detection",
+      "llm_explanation": "ORACLE_FAILURES.md#11--a-second-duplicate-detection-false-positive",
+      "sha256": "37c17b5ffc4c72a53f152ee2d779e12aed4a69b2005bfb35a4958ba5e83df83d"
+    },
+    {
+      "file": "12-oracle-false-negative-missed-object.png",
+      "expected_label": "positive",
+      "oracle_decision": "negative",
+      "oracle_score": 0.05668337270617485,
+      "source": "datasets/twopairs-full/test/true/000080.png",
+      "source_kind": "official_test_split",
+      "failure_mode": "missed_object_detection",
+      "llm_explanation": "ORACLE_FAILURES.md#12--false-negative-caused-by-a-missed-small-square",
+      "sha256": "0437670aa90d096fc14550af72279c595c32db64ac77b4c5899cff2eba4ac2a4"
+    },
+    {
+      "file": "13-oracle-false-negative-misclassified-object.png",
+      "expected_label": "positive",
+      "oracle_decision": "negative",
+      "oracle_score": 0.056712668389081955,
+      "source": "datasets/twopairs-full/test/true/000095.png",
+      "source_kind": "official_test_split",
+      "failure_mode": "shape_and_color_misclassification",
+      "llm_explanation": "ORACLE_FAILURES.md#13--false-negative-caused-by-a-misclassified-small-triangle",
+      "sha256": "f960825eabbe8b99684dabf33bf53b4992b8c8a9be1438f6f88c9f6bf44a4492"
+    }
+  ]
+}

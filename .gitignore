@@ -231,6 +231,9 @@ __marimo__/
 # Generated inference and LLM report bundles
 /explanations/
 
+# Downloaded datasets (recreated by scripts/download_twopairs.py)
+/datasets/
+
 # Training outputs are local by default. Keep the curated shortcut checkpoint
 # needed by the README so fresh users can run inference without retraining.
 /checkpoints/**

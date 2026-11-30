@@ -1,0 +1,27 @@
+{
+  "small": {
+    "checkpoint": "checkpoints/twopairs/shortcut-seed-42/model.pt",
+    "dataset_dir": null,
+    "description": "Small-dataset model whose learned rule is the same-shape, different-color pair shortcut."
+  },
+  "big": {
+    "checkpoint": "checkpoints/twopairs/sweep-5x3/best.pt",
+    "dataset_dir": "datasets/twopairs-full",
+    "description": "Validation-selected winner from five full-dataset runs of three epochs each (seed 420, epoch 3)."
+  },
+  "shortcut": {
+    "checkpoint": "checkpoints/twopairs/shortcut-seed-42/model.pt",
+    "dataset_dir": null,
+    "description": "Preserved two-object shortcut model trained on AlphaILP's small biased sample."
+  },
+  "full": {
+    "checkpoint": "checkpoints/twopairs/full-seed-42/model.pt",
+    "dataset_dir": "datasets/twopairs-full",
+    "description": "Four-object model trained on the reproducibly split full TwoPairs collection."
+  },
+  "oracle": {
+    "checkpoint": "checkpoints/twopairs/oracle/model.pt",
+    "dataset_dir": "datasets/twopairs-full",
+    "description": "Manually specified published TwoPairs logic with AlphaILP's neural perception; this is a reference model, not a learned result."
+  }
+}

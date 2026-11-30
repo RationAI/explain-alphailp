@@ -5,11 +5,12 @@ import json
 
 import torch
 
+from alphailp_execution import grounding_bindings
+
 
 def build_packet(model, background_clauses, trace, dictionary, metadata,
                  threshold, top_rules=5, top_groundings=2):
     from fol.logic import NeuralPredicate
-    from fol.logic_ops import subs_list, unify
 
     if top_rules < 1 or top_groundings < 1:
         raise ValueError('Selection limits must be positive')
@@ -24,6 +25,7 @@ def build_packet(model, background_clauses, trace, dictionary, metadata,
     t_final = len(steps)
     valuations = [trace['V0']] + [s['update']['output'] for s in steps]
     score = float(trace['VT'][0, target])
+    manually_specified = metadata.get('model_origin') == 'manually_specified_logic'
 
     def add(rid, kind, data, step=None, head=None, slot=None, depends=(), static=False):
         records[rid] = {'id': rid, 'kind': kind,
@@ -55,7 +57,8 @@ def build_packet(model, background_clauses, trace, dictionary, metadata,
                 'role': ('selected' if kind == 'learned' and ci in selected_rule_indices else
                          'candidate' if kind == 'learned' else 'background'),
                 'head': str(clause.head), 'body': [str(a) for a in clause.body],
-                'meaning': ('Active weighted clause, not an extracted argmax program. ' if kind == 'learned'
+                'meaning': (('Manually specified target clause. ' if manually_specified else
+                             'Active weighted clause, not an extracted argmax program. ') if kind == 'learned'
                             else 'Fixed background clause. ') +
                            'All body conditions under one assignment support the head.',
                 'predicate_ids': pids,
@@ -79,30 +82,6 @@ def build_packet(model, background_clauses, trace, dictionary, metadata,
                     normalization_scope='All output entries of the original tensor call, including batch.',
                     original_input_shape=list(event['inputs'].shape), **extra)
 
-    def grounding_bindings(clause, j, row):
-        ok, theta = unify([clause.head, atoms[j]])
-        if not ok:
-            raise ValueError('Grounding head does not match')
-        grounded_head_clause = subs_list(clause, theta)
-        bindings = {str(var): str(const) for var, const in theta}
-        existential = set()
-        for body_atom, ai in zip(grounded_head_clause.body, row):
-            actual = atoms[ai]
-            if body_atom.pred != actual.pred:
-                raise ValueError('Grounding predicate mismatch')
-            for variable, constant in zip(body_atom.terms, actual.terms):
-                if variable.is_var():
-                    key, value = str(variable), str(constant)
-                    if key in bindings and bindings[key] != value:
-                        raise ValueError('Inconsistent grounding assignment')
-                    bindings[key] = value
-                    existential.add(key)
-                elif variable != constant:
-                    raise ValueError('Grounding constant mismatch')
-        if len({bindings[k] for k in existential}) != len(existential):
-            raise ValueError('Grounding violates permutation constraint')
-        return bindings
-
     def clause_output(kind, ci, t, j):
         rid = f'clause:{kind}:{ci}:{t}:{j}'
         if rid in records:
@@ -122,7 +101,7 @@ def build_packet(model, background_clauses, trace, dictionary, metadata,
             body_ids = [fact(t, ai) for ai in row]
             gid = f'grounding:{kind}:{ci}:{t}:{j}:{s}'
             add(gid, 'grounding', {'rule_id': rule_id,
-                                   'bindings': grounding_bindings(clause, j, row),
+                                   'bindings': grounding_bindings(clause, atoms[j], row, atoms),
                                    'body_fact_ids': body_ids,
                                    'body_product': float(event['inputs'][0, j, s])},
                 step=t, head=str(atoms[j]), depends=[rule_id] + body_ids)
@@ -218,7 +197,7 @@ def build_packet(model, background_clauses, trace, dictionary, metadata,
                           for indices in tensor)
     add('coverage', 'coverage', {
         'complete': False, 'domain': 'Valid encoded groundings over all heads, clauses and inference steps in this detected-object domain.',
-        'selection_method': f'Backward trace from final target; up to {top_rules} learned clauses per head/step ranked by largest slot-weighted clause output; up to {top_groundings} assignments per clause/head/step ranked by body product. Ties use stable indices or body atoms. All active rule definitions and all object attributes included.',
+        'selection_method': f'Backward trace from final target; up to {top_rules} model clauses per head/step ranked by largest slot-weighted clause output; up to {top_groundings} assignments per clause/head/step ranked by body product. Ties use stable indices or body atoms. All active rule definitions and all object attributes included.',
         'shown_groundings': shown, 'total_groundings': total,
         'omitted_scope': 'Unselected groundings, nonselected clause outputs, unrelated atom valuations, and padded/unknown-atom tensor rows are omitted from this packet. All numerical tensors are retained in full-trace.pt. Selected arithmetic terms are not causal attributions. Coverage does not establish complete visual detection.',
     }, static=True)
@@ -230,7 +209,7 @@ def build_packet(model, background_clauses, trace, dictionary, metadata,
             'presentation': {'language': 'English', 'audience': 'Nontechnical reader',
                              'detail_level': 'simple', 'score_decimals': 5},
             'decision': {'id': 'decision', 'target_atom': str(atoms[target]),
-                         'positive_meaning': 'positive class of the trained ' + metadata['dataset'] + ' classifier',
+                         'positive_meaning': 'positive class of the ' + metadata['dataset'] + ' classifier',
                          'score': score, 'threshold': threshold, 'comparator': 'gt',
                          'label': 'positive' if score > threshold else 'negative'},
             'coverage_id': 'coverage', 'records': list(records.values())}

@@ -6,4 +6,4 @@ An attribution records the assigned share of direct updates to the target score,
 
 If input_source identifies exact scene annotations, call the input facts annotations or scene evidence. Do not say that a neural detector recognized those objects.
 
-In this CXAI format the grounder assigns different constants to different body-only variables within one rule application. An explicit distinct(...) in the displayed formula also applies to all the variables it lists. Expanding the proof for a predicate on already bound arguments preserves those arguments. A repeated reference to one bound object in membership, color, and shape facts is one object, not separate witnesses.
+Symbolic support alternatives record which bindings are eligible. Expanding the proof for a predicate on already bound arguments preserves those arguments. A repeated reference to one bound object in membership, color, and shape facts is one object, not separate witnesses.

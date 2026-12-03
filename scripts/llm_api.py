@@ -16,6 +16,7 @@ def add_connection_args(parser):
                       default=argparse.SUPPRESS, help='Use only the key environment variable, or a keyless local endpoint')
     parser.add_argument('--provider', choices=['openai', 'compatible'], default='openai')
     parser.add_argument('--model', default='gpt-6-luna')
+    parser.add_argument('--seed', type=int, help='Decoding seed for compatible Chat Completions endpoints')
     parser.add_argument('--base-url')
     parser.add_argument('--api-key-env')
     parser.add_argument('--max-output-tokens', type=int, default=8000)
@@ -26,6 +27,8 @@ def configure_api(args):
         args.api_key_file = Path(__file__).resolve().parents[1] / 'api' if args.provider == 'openai' else None
     args.base_url = args.base_url or ('https://api.openai.com/v1' if args.provider == 'openai' else 'http://localhost:11434/v1')
     args.api_key_env = args.api_key_env or ('OPENAI_API_KEY' if args.provider == 'openai' else 'LLM_API_KEY')
+    if getattr(args, 'seed', None) is not None and args.provider == 'openai':
+        raise ValueError('--seed requires --provider compatible and a chat endpoint supporting seeded decoding')
     if args.max_output_tokens < 1:
         raise ValueError('max-output-tokens must be positive')
 
@@ -38,6 +41,8 @@ def complete(cli, messages, response_schema=None):
     payload = {'model': cli.model, 'messages': messages, 'temperature': 0,
                'max_tokens': getattr(cli, 'max_output_tokens', 3000),
                'response_format': {'type': 'json_object'}}
+    if getattr(cli, 'seed', None) is not None and cli.provider == 'compatible':
+        payload['seed'] = cli.seed
     endpoint = '/chat/completions'
     if cli.provider == 'openai':
         output_format = {'type': 'json_object'}

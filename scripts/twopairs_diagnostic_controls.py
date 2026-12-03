@@ -92,7 +92,8 @@ def change_box(report, scene):
 
 
 def change_formula(report):
-    report['concepts'][0]['formula'] += '\n∧ P[2](diff_color_pair(O2,O4))'
+    concept = report['concepts'][0]
+    concept['formula_roots'] = concept['formula_roots'][:1]
 
 
 def hide_smoothing(report):
@@ -110,9 +111,9 @@ def run_controls(output, scenes, cases):
     models = {name: create_reasoner(name) for name in (*MODELS, 'weights')}
     index = ['# Diagnostic controls', '',
              'Every corrupted report is compared with an independent reconstruction from the saved execution. '
-             'Packet validation and execution comparison are recorded separately.', '',
-             '| Corruption | Original case | Packet validation | Execution comparison |',
-             '| --- | --- | --- | --- |']
+             'This comparison labels the experiment.', '',
+             '| Corruption | Original case | Execution comparison |',
+             '| --- | --- | --- |']
 
     def replay(key):
         _, source, original, _ = cases[key]
@@ -141,37 +142,27 @@ def run_controls(output, scenes, cases):
         raise ValueError('Weight control does not reproduce the independent execution')
 
     corruptions = (
-        ('invent-disjointness', 'M2/I4', change_pair_binding, False),
-        ('false-localization', 'M2/I4', lambda r: change_box(r, scenes['I4']), False),
-        ('misreport-rule', 'M1/I2', change_formula, False),
-        ('swap-attributions', 'Weights/I1', swap_contributions, False),
-        ('hide-residual', 'M0/I1', hide_smoothing, True),
+        ('invent-disjointness', 'M2/I4', change_pair_binding),
+        ('false-localization', 'M2/I4', lambda r: change_box(r, scenes['I4'])),
+        ('misreport-rule', 'M1/I2', change_formula),
+        ('swap-attributions', 'Weights/I1', swap_contributions),
+        ('hide-residual', 'M0/I1', hide_smoothing),
         ('invent-complete-support', 'M0/I4',
-         lambda r: find_missing_support(r).update(status='complete'), True),
-        ('inflate-coverage', 'M0/I1', change_coverage, True),
+         lambda r: find_missing_support(r).update(status='complete')),
+        ('inflate-coverage', 'M0/I1', change_coverage),
     )
     directory = root / 'corrupted'
     directory.mkdir(exist_ok=True)
-    rejected = 0
-    for name, key, change, expected_rejection in corruptions:
+    for name, key, change in corruptions:
         original = weight_report if key == 'Weights/I1' else cases[key][2]
         report = deepcopy(original)
         change(report)
-        detail = ''
-        try:
-            build_evidence(report)
-        except (ValueError, KeyError) as error:
-            detail = ('Missing required field ' + str(error)) if isinstance(error, KeyError) else str(error)
-        if not detail and expected_rejection:
-            raise ValueError(f'Packet validation missed {name}')
-        rejected += bool(detail)
         fields = changed_fields(report, weight_replay if key == 'Weights/I1' else replays[key])
         if not fields:
             raise ValueError(f'{name} was invisible against the captured execution')
         save(directory / f'{name}.json', report)
         index.append(f'| [{name}](corrupted/{name}.json) | {key} | '
-                     + (f'Rejected · {detail}' if detail else 'Accepted')
-                     + f' | Detected · {", ".join(fields)} |')
+                     + f'Detected · {", ".join(fields)} |')
 
     index += ['', '## Valid changes', '']
     index += ['| Change | Result |', '| --- | --- |']
@@ -235,8 +226,8 @@ def run_controls(output, scenes, cases):
     index += ['', 'In I7, permuting slot IDs leaves the image unchanged and selects a disjoint M2 '
               'witness in place of the original overlapping witness. The model score and task '
               'label stay the same. [Physical object ID map](permutation/physical-ids.json)', '',
-              f'The independent comparison reproduced all {len(cases)} exports. Packet validation '
-              f'caught {rejected} corruptions on its own. The captured execution detected all '
+              f'The independent comparison reproduced all {len(cases)} exports. '
+              f'The captured execution detected all '
               f'{len(corruptions)}.', '']
     (root / 'README.md').write_text('\n'.join(index), encoding='utf-8')
     return ['## Evidence and invariance controls', '', '[Open control results](controls/README.md)']

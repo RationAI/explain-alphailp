@@ -362,26 +362,39 @@ Run the language agents on the `xai.json` produced above.
 ```bash
 python scripts/explain_cxai.py explanations/clause-xai-example/xai.json \
   --output explanations/hierarchical-example \
-  --summary-level standard --audit
+  --summary-level standard
 ```
 
-The workflow adapts [LLEXICORP](https://arxiv.org/html/2511.02720v1) to clause
-concepts. The labeling agent reads each clause’s formula and symbolic definitions.
-The contextualization agent explains its selected occurrence from the bindings,
-localized objects, and supporting facts. The synthesis agent connects these
-interpretations to the recorded decision and score breakdown.
+Each explainer invocation makes fresh language-model requests. On a compatible
+Chat Completions endpoint supporting seeded decoding, use `--provider compatible
+--seed 42` with that endpoint's model and base URL. Each phase sends the seed
+and temperature zero. Identical live outputs depend on the serving backend.
 
-Open `report.md` for the image, binary decision, summary, and concept
-explanations. The summary also prints in the terminal. `evidence.json` contains
-the projected CXAI evidence. `explanation.json` contains the stage outputs and
-the evidence IDs each claim cites. The pipeline sends structured CXAI evidence
-and stage text to the LLM endpoint. The images and overlays stay local.
+The workflow adapts [LLEXICORP](https://arxiv.org/html/2511.02720v1) to clause
+concepts. The description stage reads one CXAI formula per concept over primitive
+and fixed facts. It returns a description with a citation to the formula. Each
+formula uses shared subexpressions identified by node IDs.
+Only leaves for primitive or fixed facts carry predicate names. Its `any_of` lists
+encode finite existential quantifiers over eligible alternatives, and its
+`all_of` lists encode conjunctions.
+The contextualization stage receives the description, local evidence (bindings,
+bounding boxes, supporting facts, and the CXAI overlay when available).
+It describes the selected occurrence. The prediction-relation stage reads those
+descriptions, the recorded decision, and concept scores to explain the contribution.
+The synthesis stage reads those claims and short statements of
+the decision and remaining score terms. It cites the statements it summarizes.
+
+Open `report.md` for the image, binary decision, and actual text of each phase
+with its citations. The final summary also prints in the terminal.
+`evidence.json` contains the projected CXAI evidence. `explanation.json`
+contains the original structured stage outputs. The contextualization request
+includes the relevant PNG overlays as image inputs. Use a vision-capable model
+and endpoint for cases with overlays.
 
 Use `--summary-level simple`, `standard`, or `technical` to set the detail of
 the prose. Edit the prompts in `explanation_kit/prompts/cxai/` or supply a
-`--prompt-dir`. The three stages use the same API settings as the image
-explainer below. `--audit` adds a fourth call for semantic fidelity and shows
-any findings alongside the draft. IDs and score totals are checked in code.
+`--prompt-dir`. The four stages use the same API settings as the image
+explainer below. IDs and score totals are checked in code.
 Use `--dry-run` to export the agent evidence with zero API calls.
 
 #### Controlled TwoPairs diagnostics
@@ -402,8 +415,8 @@ three nuisance controls, and seven corrupted evidence reports.
 Use `--evidence-only` for the reasoner, CXAI, and control reports without API
 calls. Rerunning the command reuses completed reports for the same model,
 prompts, and summary level. Use `--case M2/I4` to regenerate a specific LLM
-report. Each case runs contextualization, synthesis, and audit. Labeling is
-shared across cases with the same formula evidence.
+report. Each case runs contextualization and synthesis. Formula
+descriptions are shared across cases with the same formula evidence.
 
 ### Inference-trace LLM reports
 

@@ -534,3 +534,8 @@ Coverage measures a share of numerical contribution. The occurrence status measu
 The report associates each displayed concept with its fixed formula, final-step presence, cumulative attribution, and highlighted occurrence. Its default occurrence is the strongest final-step row. A second view selects the largest contributor. The per-step row contributions, eligibility, and selected branches are retained in the evidence.
 
 The total in the attribution table is the prediction score $g(z)$. The background contribution $B_T(z)$ and slot/update smoothing $R_T(z)$ appear when nonzero. If the display shows a subset of clauses, “Other clauses” contains the sum of the omitted clause attributions. For $g(z)>0$, the relative attribution of clause $k$ is $100\alpha_k(z)/g(z)$ percent. For $g(z)=0$, the relative value is undefined and displayed as “—”.
+### Object-level localization of attribution
+
+For clause $k$, select an eligible occurrence $(t,r)$ maximizing its assigned contribution $C_{k,t,r}(z)$ across all inference steps, using the occurrence tie order above. Recover its object bindings and those of the selected supporting witnesses. Draw one normalized bounding box per distinct non-padding object recovered this way. The boxes jointly localize this occurrence. Its contribution is a single number for the whole occurrence, with coverage $C_{k,t,r}(z)/\alpha_k(z)$ when $\alpha_k(z)>0$. If no eligible occurrence has positive contribution, or the selected occurrence has no recoverable boxes, the localization is unavailable.
+
+The presence overlay uses the strongest final-step body score. The attribution overlay uses the largest assigned row contribution. Their boxes can coincide.

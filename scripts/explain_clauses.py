@@ -156,6 +156,14 @@ def build_explanation(model, background_rules, trace, threshold, *,
         chosen = choose_occurrence(concept, provenance, target, occurrence)
         assignment = explain_occurrence(provenance, concept, target, *chosen, objects) if chosen else None
         concept['assignment'] = assignment
+        peak = choose_occurrence(concept, provenance, target, 'contribution')
+        location = None
+        if peak and peak[0]['row_contributions'][peak[1]] > 0:
+            witness = (assignment if peak == chosen else
+                       explain_occurrence(provenance, concept, target, *peak, objects))
+            if witness['objects']:
+                location = {key: witness[key] for key in ('step', 'row', 'objects', 'contribution')}
+        concept['attribution_localization'] = location
         concept['occurrence_coverage'] = (
             (assignment['contribution'] if assignment else 0.0) / concept['attribution']
             if concept['attribution'] else None
@@ -281,6 +289,16 @@ def render_report(folder, image, explanation):
                   f"**Cumulative attribution:** {concept['attribution']:.5f}", '',
                   f"Clause-local smoothing: {concept['clause_smoothing']:.5g} · "
                   f"Ineligible encoded rows: {concept['ineligible_contribution']:.5g}", '']
+        location = concept.get('attribution_localization')
+        if location:
+            overlay = f'clause-{index}-attribution.png'
+            draw_assignment(image, location['objects']).save(folder / overlay)
+            lines += ['**Localization of attribution**', '',
+                      f"Largest eligible row contribution: {location['contribution']:.5g} "
+                      f"({share(location['contribution'], concept['attribution'])} of clause attribution).",
+                      '', f'![Objects in the largest contributing occurrence]({overlay})', '']
+        elif 'attribution_localization' in concept:
+            lines += ['Attribution localization unavailable for this clause.', '']
         if assignment is None:
             lines += ['No eligible grounding for the target.', '']
             continue

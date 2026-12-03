@@ -1,0 +1,327 @@
+{
+  "M0/I1": {
+    "model": "gpt-6-luna",
+    "provider": "openai",
+    "summary_level": "simple",
+    "stages": {
+      "label": {
+        "concepts": [
+          {
+            "concept_id": "clause-0",
+            "definition": {
+              "text": "The clause requires four distinct objects in the image, arranged as two pairs: the first pair must have the same color and the same shape, while the second pair must have the same shape and different colors; the colors and shapes may vary across eligible alternatives.",
+              "evidence_ids": [
+                "clause-0:formula"
+              ]
+            }
+          }
+        ]
+      },
+      "context": {
+        "concepts": [
+          {
+            "concept_id": "clause-0",
+            "claims": [
+              {
+                "text": "In this complete occurrence, four distinct objects are supported: obj0 and obj1 form one pair, and obj2 and obj3 form another. The annotations place all four in the image.",
+                "evidence_ids": [
+                  "clause-0:occurrence",
+                  "clause-0:requirement-2",
+                  "clause-0:requirement-3",
+                  "clause-0:requirement-4",
+                  "clause-0:requirement-5",
+                  "clause-0:fact-4",
+                  "clause-0:fact-5",
+                  "clause-0:fact-6",
+                  "clause-0:fact-7"
+                ],
+                "id": "clause-0:context-1"
+              },
+              {
+                "text": "The upper pair, obj0 and obj1, is supported as same-shape circles with different colors: red and yellow. Their recorded regions are side by side near the top of the image.",
+                "evidence_ids": [
+                  "clause-0:occurrence",
+                  "clause-0:requirement-1",
+                  "clause-0:requirement-8",
+                  "clause-0:fact-1",
+                  "clause-0:fact-2",
+                  "clause-0:fact-3",
+                  "clause-0:fact-12",
+                  "clause-0:fact-13",
+                  "clause-0:region-1",
+                  "clause-0:region-2"
+                ],
+                "id": "clause-0:context-2"
+              },
+              {
+                "text": "The lower pair, obj2 and obj3, is supported as same-color blue squares. Their recorded regions are side by side near the bottom of the image.",
+                "evidence_ids": [
+                  "clause-0:occurrence",
+                  "clause-0:requirement-6",
+                  "clause-0:requirement-7",
+                  "clause-0:fact-8",
+                  "clause-0:fact-9",
+                  "clause-0:fact-10",
+                  "clause-0:fact-11",
+                  "clause-0:region-3",
+                  "clause-0:region-4"
+                ],
+                "id": "clause-0:context-3"
+              }
+            ]
+          }
+        ]
+      },
+      "relation": {
+        "concepts": [
+          {
+            "concept_id": "clause-0",
+            "contribution": {
+              "text": "This clause has near-complete presence in the final update and a near-complete accumulated attribution of direct updates to the target score. Its positive contribution raises the target score, which is recorded as positive and well above the decision threshold. The complete occurrence is supported by four distinct annotated objects: an upper pair of same-shape circles with different colors, red and yellow, and a lower pair of same-color blue squares; each pair’s recorded regions are side by side. These clause-level scores describe the occurrence as a whole and should not be assigned to any one displayed pair or object.",
+              "evidence_ids": [
+                "clause-0:scores",
+                "decision",
+                "clause-0:context-1",
+                "clause-0:context-2",
+                "clause-0:context-3"
+              ],
+              "id": "clause-0:contribution"
+            }
+          }
+        ]
+      },
+      "synthesis": {
+        "claims": [
+          {
+            "text": "The model gave a positive decision, with a score well above the threshold.",
+            "evidence_ids": [
+              "decision"
+            ],
+            "id": "summary-1"
+          },
+          {
+            "text": "The leading clause has near-complete presence and a near-complete positive attribution to the target score. Its complete occurrence is supported by four distinct annotated objects: a red and a yellow circle side by side near the top, and two blue squares side by side near the bottom. These occurrence-level scores do not belong to any one pair or object.",
+            "evidence_ids": [
+              "clause-0:contribution",
+              "clause-0:context-1",
+              "clause-0:context-2",
+              "clause-0:context-3"
+            ],
+            "id": "summary-2"
+          },
+          {
+            "text": "Slot/update smoothing also contributed to the target score; the background contribution was negligible.",
+            "evidence_ids": [
+              "smoothing",
+              "background"
+            ],
+            "id": "summary-3"
+          }
+        ]
+      }
+    }
+  },
+  "M2/I4": {
+    "model": "gpt-6-luna",
+    "provider": "openai",
+    "summary_level": "simple",
+    "stages": {
+      "label": {
+        "concepts": [
+          {
+            "concept_id": "clause-0",
+            "definition": {
+              "text": "The clause requires two pairs of objects in the image: the first pair must have the same shape, and the second pair must have both the same color and the same shape; the pairs may share objects, including being the same pair.",
+              "evidence_ids": [
+                "clause-0:formula"
+              ]
+            }
+          }
+        ]
+      },
+      "context": {
+        "concepts": [
+          {
+            "concept_id": "clause-0",
+            "claims": [
+              {
+                "text": "The recovered evidence shows two pairs of circle objects: obj0 with obj2, and obj0 with obj1. They share obj0. The annotations place obj0 in the upper-left region, obj1 in the upper-right, and obj2 in the lower-left.",
+                "evidence_ids": [
+                  "clause-0:occurrence",
+                  "clause-0:requirement-1",
+                  "clause-0:requirement-2",
+                  "clause-0:region-1",
+                  "clause-0:region-2",
+                  "clause-0:region-3",
+                  "clause-0:fact-1",
+                  "clause-0:fact-2",
+                  "clause-0:fact-5",
+                  "clause-0:fact-6",
+                  "clause-0:fact-9",
+                  "clause-0:fact-10"
+                ],
+                "id": "clause-0:context-1"
+              },
+              {
+                "text": "For the same-shape pair, obj0 and obj2 are both annotated as circles; their colors differ, with obj0 red and obj2 blue.",
+                "evidence_ids": [
+                  "clause-0:occurrence",
+                  "clause-0:requirement-2",
+                  "clause-0:fact-3",
+                  "clause-0:fact-7",
+                  "clause-0:fact-8",
+                  "clause-0:fact-5",
+                  "clause-0:fact-10"
+                ],
+                "id": "clause-0:context-2"
+              },
+              {
+                "text": "For the pair requiring matching color and shape, obj0 and obj1 are both annotated as red circles. The occurrence records complete support for both requirements.",
+                "evidence_ids": [
+                  "clause-0:occurrence",
+                  "clause-0:requirement-1",
+                  "clause-0:fact-3",
+                  "clause-0:fact-4",
+                  "clause-0:fact-5",
+                  "clause-0:fact-6"
+                ],
+                "id": "clause-0:context-3"
+              }
+            ]
+          }
+        ]
+      },
+      "relation": {
+        "concepts": [
+          {
+            "concept_id": "clause-0",
+            "contribution": {
+              "text": "This clause has a high positive accumulated attribution to the target score, and high presence in the final update; these are distinct measures. Its evidence includes two supported pairs sharing obj0: obj0 and obj2 are annotated as circles despite differing colors, while obj0 and obj1 are annotated as red circles with complete support for matching color and shape. Thus the contribution is supported across multiple pairings, not attributable to just one displayed occurrence. The target score is above the decision threshold, so the recorded decision is positive.",
+              "evidence_ids": [
+                "clause-0:scores",
+                "decision",
+                "clause-0:context-1",
+                "clause-0:context-2",
+                "clause-0:context-3"
+              ],
+              "id": "clause-0:contribution"
+            }
+          }
+        ]
+      },
+      "synthesis": {
+        "claims": [
+          {
+            "text": "The model made a positive decision, with its score above the required threshold.",
+            "evidence_ids": [
+              "decision"
+            ],
+            "id": "summary-1"
+          },
+          {
+            "text": "The main contextualized contribution is a clause with high positive accumulated attribution and high presence in the final update; these are distinct measures. Its evidence spans two supported pairs sharing obj0: obj0 and obj2 are annotated as circles with different colors, while obj0 and obj1 are annotated as red circles with complete support for matching color and shape.",
+            "evidence_ids": [
+              "clause-0:contribution",
+              "clause-0:context-1",
+              "clause-0:context-2",
+              "clause-0:context-3"
+            ],
+            "id": "summary-2"
+          }
+        ]
+      }
+    }
+  },
+  "edited": {
+    "model": "gpt-6-luna",
+    "provider": "openai",
+    "summary_level": "simple",
+    "stages": {
+      "label": {
+        "concepts": [
+          {
+            "concept_id": "clause-0",
+            "definition": {
+              "text": "The clause requires two distinct objects in the image that have the same color and the same shape, and also two distinct objects in the image that have different colors and the same shape; the two pairs may share one object, but cannot be the same pair.",
+              "evidence_ids": [
+                "clause-0:formula"
+              ]
+            }
+          }
+        ]
+      },
+      "context": {
+        "concepts": [
+          {
+            "concept_id": "clause-0",
+            "claims": [
+              {
+                "text": "The complete occurrence records a same-color, same-shape pair: obj0 and obj1 are annotated red circles in the image, in the upper-left and upper-right regions. The second requirement binds pair_b to obj3 and obj2, while its supporting nested evidence refers to obj0 and obj2: obj0 is a red circle and obj2 is a blue circle, with the different-color relation also supported. The nested evidence therefore reuses obj0 across the requirements, but the recorded pair_b binding does not match that nested evidence; no properties or location for obj3 are supplied here.",
+                "evidence_ids": [
+                  "clause-0:occurrence",
+                  "clause-0:requirement-1",
+                  "clause-0:requirement-2",
+                  "clause-0:fact-1",
+                  "clause-0:fact-2",
+                  "clause-0:fact-3",
+                  "clause-0:fact-4",
+                  "clause-0:fact-5",
+                  "clause-0:fact-6",
+                  "clause-0:fact-7",
+                  "clause-0:fact-8",
+                  "clause-0:fact-9",
+                  "clause-0:fact-10",
+                  "clause-0:region-1",
+                  "clause-0:region-2",
+                  "clause-0:region-3"
+                ],
+                "id": "clause-0:context-1"
+              }
+            ]
+          }
+        ]
+      },
+      "relation": {
+        "concepts": [
+          {
+            "concept_id": "clause-0",
+            "contribution": {
+              "text": "This clause has a strong positive attribution to the target score, contributing to the positive decision, whose score is above the threshold. Its final-update presence is also strong, but presence and accumulated attribution are distinct. The recorded occurrence includes an annotated same-color, same-shape pair, obj0 and obj1, while the second requirement binds pair_b to obj3 and obj2 even though its nested evidence refers to obj0 and obj2. That nested evidence supports a different-color relation, reuses obj0, and does not match the recorded pair_b binding; no properties or location for obj3 are supplied. These conflicting and partial supports do not negate the clause’s positive score contribution, and the attribution does not establish what removing the clause would do.",
+              "evidence_ids": [
+                "clause-0:scores",
+                "decision",
+                "clause-0:context-1"
+              ],
+              "id": "clause-0:contribution"
+            }
+          }
+        ]
+      },
+      "synthesis": {
+        "claims": [
+          {
+            "text": "The model gave a positive decision, with a score above the required threshold.",
+            "evidence_ids": [
+              "decision"
+            ],
+            "id": "summary-1"
+          },
+          {
+            "text": "Clause-0 has a strong positive contribution to the target score and strong presence in the final update. These are distinct measures; the attribution does not show what removing the clause would do.",
+            "evidence_ids": [
+              "clause-0:contribution"
+            ],
+            "id": "summary-2"
+          },
+          {
+            "text": "The annotations show obj0 and obj1 as red circles in the upper-left and upper-right regions, respectively. The occurrence also records a conflicting, partial second requirement: pair_b binds to obj3 and obj2, but its nested evidence refers to obj0 and obj2 as a different-color pair. No properties or location for obj3 are supplied.",
+            "evidence_ids": [
+              "clause-0:context-1"
+            ],
+            "id": "summary-3"
+          }
+        ]
+      }
+    }
+  }
+}

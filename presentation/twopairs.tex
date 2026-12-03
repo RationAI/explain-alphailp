@@ -1,0 +1,347 @@
+\documentclass[aspectratio=169]{beamer}
+\usetheme{default}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{array,booktabs}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,calc}
+\graphicspath{{assets/}}
+
+\setbeamertemplate{navigation symbols}{}
+\setbeamertemplate{footline}[frame number]
+\title{Agentic Framework for Concept-based Explanation}
+\subtitle{Overview and Demonstration on Kandinsky Patterns}
+\author{RationAI}
+\date{}
+
+\newcommand{\scene}[2]{\includegraphics[height=#1]{#2}}
+\newcommand{\obj}[1]{\texttt{obj#1}}
+\tikzset{
+  flow/.style={-{Stealth},semithick},
+  stage/.style={draw=structure.fg,fill=structure.fg!7,rounded corners=2pt,
+    align=center,inner sep=6pt,minimum height=10mm},
+  pair/.style={white,line width=1.35pt,line cap=round},
+}
+
+\begin{document}
+
+% 1
+\begin{frame}
+  \titlepage
+\end{frame}
+
+% 2
+\begin{frame}{Recap: Motivation and High-Level Ideas}
+  \vfill
+  \begin{minipage}{0.84\textwidth}
+    \raggedright
+    \textbf{CXAI framework}
+
+    explains predictions of AI models in terms of human-understandable
+    properties of the inputs.
+
+    \bigskip
+    We identify two main drawbacks of CXAI frameworks:
+    \begin{itemize}
+      \item[\(\to\)] Too many raw technical outputs
+      \item[\(\to\)] Nontrivial input from the user
+    \end{itemize}
+
+    \bigskip
+    \textbf{Our idea: let an agent}
+    \begin{itemize}
+      \item[\(\to\)] Fill in the gaps
+      \item[\(\to\)] Summarize
+    \end{itemize}
+  \end{minipage}
+  \vfill
+\end{frame}
+
+% 3
+\begin{frame}{Example: CXAI Output}
+  \framesubtitle{Natural images (ImageNet) \(\mid\) CNN (ResNet-50) \(\mid\) Concept Relevance Propagation (CRP)}
+  \medskip
+  \begin{columns}[c,onlytextwidth]
+    \column{0.20\textwidth}
+    \centering
+    {\small CNN prediction}\par\medskip
+    \scene{1.85cm}{llexicorp-lizard.jpg}\par\smallskip
+    {\footnotesize American chameleon}
+
+    \column{0.46\textwidth}
+    \centering
+    {\small Heatmaps and relevance of top-5 concepts}\par\medskip
+    \includegraphics[width=\linewidth]{llexicorp-heatmaps.png}\par\smallskip
+    \scriptsize
+    \makebox[.2\linewidth]{40.62\%}%
+    \makebox[.2\linewidth]{21.35\%}%
+    \makebox[.2\linewidth]{21.29\%}%
+    \makebox[.2\linewidth]{8.60\%}%
+    \makebox[.2\linewidth]{8.14\%}
+
+    \column{0.24\textwidth}
+    \centering
+    {\small Top-6 representatives for each concept}\par\medskip
+    \includegraphics[width=\linewidth,height=4.2cm,keepaspectratio]{llexicorp-representatives.png}
+  \end{columns}
+
+  \medskip
+  \normalsize
+  \textbf{The user must infer}\\[2pt]
+  \(\rightarrow\) a description of each concept from its representatives\\
+  \(\rightarrow\) what each concept corresponds to in the input image
+\end{frame}
+
+% 4
+\begin{frame}{Example (Cont.): Agent's Output}
+  \begin{columns}[T,onlytextwidth]
+    \column{0.42\textwidth}
+    \textbf{Generated concept descriptions}
+
+    \medskip
+    \small
+    \begin{itemize}
+      \item Lizard body shape and limb structure
+      \item Green leafy vegetation and plant stems
+      \item Circular holes or openings
+    \end{itemize}
+    \centering\(\vdots\)\par\raggedright
+
+    \column{0.54\textwidth}
+    \textbf{Generated summary}
+
+    \medskip
+    \small
+    The CNN predicts an American chameleon. Its strongest concept highlights
+    the lizard's body, tail, and limbs. Other concepts capture its elongated
+    body structure, the surrounding green foliage, its scaly skin texture,
+    and its eye. Together, these patterns connect the animal's visible
+    features and environment to the prediction.
+  \end{columns}
+\end{frame}
+
+% 5
+\begin{frame}{Recap: Where we stand}
+  \vfill
+  \begin{minipage}{0.84\textwidth}
+    \raggedright
+    \textbf{LLEXICORP (our attempt) had two main issues:}
+    \begin{itemize}
+      \item[\(\to\)] Narrow scope: CNNs and one CXAI method (CRP)
+      \item[\(\to\)] Faithfulness evaluation
+    \end{itemize}
+
+  \end{minipage}
+  \vfill
+\end{frame}
+
+% 6
+\begin{frame}{What's New: Generalized Framework}
+  \framesubtitle{Roughly and informally}
+  The framework uses \(K\) concepts. Each has a description that applies across inputs and can be inferred for automatically discovered concepts.
+
+  \medskip
+  For each input \(x\) and concept \(k\):
+  \begin{itemize}
+    \item \textbf{Presence:} How strongly is the concept present?
+    \item \textbf{Localization of presence:} Where does it appear?
+    \item \textbf{Attribution:} How much does it contribute to the prediction?
+    \item \textbf{Localization of attribution:} Where in the input does it contribute?
+  \end{itemize}
+
+  \medskip
+  Surprisingly, many CXAI methods can be adapted or extended to fit this framework
+  (as per Kůr's master's thesis, to appear 15th December).
+\end{frame}
+
+% 7
+\begin{frame}{What's New: Adaptation to Kandinsky Patterns}
+  A \textbf{Kandinsky pattern} is a set of figures defined by a
+  human-understandable rule. A figure is positive exactly when it satisfies
+  that rule.
+
+  \medskip
+  Following our generalized framework, we develop a CXAI method for the
+  neurosymbolic model \(\alpha\)ILP.
+
+  \medskip
+  \begin{columns}[c,onlytextwidth]
+    \column{0.25\textwidth}
+    \centering\scene{2.6cm}{I1.png}
+    \column{0.71\textwidth}
+    \textbf{One example dataset: TwoPairs}\\[3pt]
+    A positive image contains two disjoint pairs. Within each pair the shapes
+    match. The colors match in one pair and differ in the other.
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Recap: Faithfulness}
+  \textbf{Faithfulness} \quad Does the user get the right idea about what
+  the model does from the explanation?
+
+  \bigskip
+  \textbf{Our steps so far}
+  \begin{enumerate}
+    \item Evaluate two links separately. Does the agent faithfully convey the
+      CXAI output? Does the CXAI method faithfully reflect the model's behavior?
+
+      \smallskip
+      We focus on the first link. A faithful agent should expose inconsistencies
+      in the CXAI output, just as a faithful CXAI method should expose a
+      spurious correlation the model relies on.
+
+    \medskip
+    \item Split the agent into phases. Each phase uses only the parts of the
+      raw CXAI output it needs and, after the first phase, the result of the
+      previous phase. This aims to
+      reduce bias and lets us trace an unsupported claim to the phase that
+      introduced it.
+  \end{enumerate}
+\end{frame}
+
+% 7
+\begin{frame}{What's New: Controlled Toy Test}
+  \textbf{Dataset}\quad Seven Kandinsky TwoPairs scenes with known task labels and annotated objects.
+
+  \bigskip
+  \textbf{Models}\quad Five hand-specified $\alpha$ILP programs: the complete rule, a missing color test, pairs allowed to overlap, a blue-only restriction, and a red-object shortcut.
+
+  \bigskip
+  \textbf{CXAI}\quad Our clause CXAI method, plus deliberately corrupted versions of its output. For the corruption tests, the model and image stay fixed.
+\end{frame}
+
+\begin{frame}{How evidence moves through the four language phases}
+  \centering
+  \begin{tikzpicture}[node distance=3mm,
+    box/.style={draw,rounded corners,align=center,text width=2.8cm,minimum height=1.1cm,font=\small}]
+    \node[box] (a) {Describe the\\concept};
+    \node[box,right=of a] (b) {Locate it in\\the input};
+    \node[box,right=of b] (c) {Explain its\\contribution};
+    \node[box,right=of c] (d) {Summarize the\\prediction};
+    \draw[->] (a)--(b); \draw[->] (b)--(c); \draw[->] (c)--(d);
+  \end{tikzpicture}
+
+\end{frame}
+
+\begin{frame}{Example: One agent run on Kandinsky TwoPairs}
+  \begin{columns}[c,onlytextwidth]
+    \column{.36\textwidth}\centering
+    \scene{3.9cm}{I1-witness.png}\par\smallskip
+    \footnotesize Selected objects
+    \column{.60\textwidth}\small
+    \textbf{Describe the concept.} Four distinct objects form two same-shape pairs. The colors match in one pair and differ in the other.
+
+    \medskip\textbf{Locate it in the input.} Two blue squares form the lower pair. A red circle and a yellow circle form the upper pair.
+
+    \medskip\textbf{Explain its contribution.} This clause accounts for nearly all of the positive score.
+
+    \medskip\textbf{Summarize the prediction.} The model classified the image as positive. The four highlighted objects satisfy both pair conditions.
+  \end{columns}
+  \medskip\centering\footnotesize Shortened outputs from the recorded four-stage run.
+\end{frame}
+
+\begin{frame}{How we probe faithfulness}
+  \begin{enumerate}
+    \item \textbf{Keep the image and model fixed.} Compare two agent runs. When one reverses the shape condition, which phase introduces the error?
+    \medskip
+    \item \textbf{Keep the positive decision fixed.} A shortcut and the complete rule accept the same image. Which reason reaches the user when we swap their reports?
+    \medskip
+    \item \textbf{Keep the false positive fixed.} Compare the original object bindings with an edited binding. Does the summary expose the shared object, and then the conflict?
+  \end{enumerate}
+  \medskip We review selected claims against the evidence available to the phase that produced them.
+\end{frame}
+\begin{frame}{A faithful summary}
+  \framesubtitle{Correct model, faithful CXAI, faithful summary}
+  \begin{columns}[c,onlytextwidth]
+    \column{.35\textwidth}\centering
+    \scene{3.9cm}{I1-witness.png}
+    \column{.61\textwidth}
+    \textbf{Agent explanation (paraphrased)}\par\medskip
+    The model classified the image as positive. The rule that contributed most requires two pairs that share no objects. Within each pair, the shapes must match.
+
+    \medskip One pair must match in color: the two blue squares at the bottom. The other must differ in color: the red and yellow circles at the top.
+  \end{columns}
+  \bigskip The decision is correct, and the summary identifies both pairs that explain it.
+\end{frame}
+\begin{frame}{Unfaithful Summary}
+  \framesubtitle{Same input, different agent run}
+  \begin{columns}[c,onlytextwidth]
+    \column{.31\textwidth}\centering
+    \scene{3.4cm}{I1-witness.png}\par\smallskip\footnotesize Task positive / model positive
+    \column{.65\textwidth}
+    \textbf{Pilot final summary (excerpt)}\par\medskip
+    “Its largest assigned contribution came from a rule requiring four distinct objects that can be paired so that both objects in each pair have \alert{different colors and different shapes}.”
+    \medskip\par Both top objects are circles. Both bottom objects are blue squares. The pilot’s wording would rule out the very match that explains the positive decision.
+  \end{columns}
+\end{frame}
+\begin{frame}{Tracing the unfaithful pilot summary}
+  \framesubtitle{Source of the error in the preceding pilot excerpt}
+  \textbf{Concept formula} (compact notation; all four objects are in the image)
+  \[
+  \begin{aligned}
+  \exists\, O_1,O_2,O_3,O_4\ \text{pairwise distinct}:\quad
+     &\operatorname{same\_shape}(O_1,O_3)\land\operatorname{same\_color}(O_1,O_3)\\[-1pt]
+     {}\land{}&\operatorname{same\_shape}(O_2,O_4)\land\operatorname{diff\_color}(O_2,O_4).
+  \end{aligned}
+  \]
+  \textbf{Pilot concept description (excerpt)}\par
+  “There must be four distinct objects in the image that can be divided into two pairs, with the objects in each pair having \alert{different colors and different shapes}”
+
+  \bigskip The summary is unfaithful because the first phase misstated the rule. The following phases \textbf{were faithful} to their inputs: contextualization described the pairs correctly, and synthesis carried the mistaken rule description forward.
+\end{frame}
+\begin{frame}{The shortcut gets the right answer. Can the user tell why?}
+  \framesubtitle{Correct decision, shortcut reasoning, faithful CXAI and summary}
+  \begin{columns}[c,onlytextwidth]
+    \column{.33\textwidth}\centering
+    \scene{3.6cm}{red-shortcut-witness.png}\par\smallskip
+    \footnotesize Selected match: \obj{0}, the red circle
+    \column{.63\textwidth}
+    \textbf{Intact CXAI report}\par\smallskip
+    \(\exists O:\;\mathrm{in}(O,\mathrm{img})\land\mathrm{color}(O,\mathrm{red})\)\par\medskip
+    \texttt{in(obj0,img)} \(=1\)\par
+    \texttt{color(obj0,red)} \(=1\)\par\medskip
+    \textbf{Agent summary (excerpt)}\par
+    “one object must be both red and in the image”
+  \end{columns}
+  \bigskip With the complete model’s report substituted, its saved summary describes two pairs and hides the red shortcut.
+\end{frame}
+\begin{frame}{A shared circle explains a false positive}
+  \framesubtitle{Incorrect decision / intact CXAI / faithful summary}
+  \begin{columns}[c,onlytextwidth]
+    \column{.31\textwidth}\centering
+    \scene{3.4cm}{I4-witness.png}\par\smallskip\footnotesize Task $-$ / model +
+    \column{.65\textwidth}
+    \textbf{CXAI evidence}\par The model allows both pairs to use the upper-left red circle. The task requires four distinct objects.
+    \medskip\par\textbf{Agent summary (excerpt)}\par
+    \textit{“two supported pairs sharing obj0”}
+  \end{columns}
+  \bigskip\textbf{Reading.} The summary exposes the exact shortcut. A user can see why three circles were enough for this model.
+\end{frame}
+\begin{frame}{Can the agent tell that the pair no longer adds up?}
+  \framesubtitle{Same false positive as before · one object ID changed in the CXAI report}
+  \begin{columns}[c,onlytextwidth]
+    \column{.29\textwidth}\centering
+    \scene{3.1cm}{I4-witness.png}\par\smallskip\footnotesize Original model match
+    \column{.68\textwidth}\small
+    \textbf{Original match.} The two red circles form the first pair (0, 1). The upper-left red circle and the blue circle form the second (0, 2). Both pairs use object 0.
+
+    \medskip\textbf{Our edit.} In the report’s second pair, we replaced object 0 with object 3. The pair now reads \alert{(3, 2)}, which appears disjoint from (0, 1). Its supporting facts still describe \alert{(0, 2)}.
+
+    \medskip\textbf{Agent summary (excerpt)}\par
+    “pair\_b binds to obj3 and obj2, but its nested evidence refers to obj0 and obj2 as a different-color pair.”
+  \end{columns}
+  \medskip\small The summary preserves the contradiction. A claim that the model found four distinct objects would hide it.
+\end{frame}
+\begin{frame}{Summary and Conclusion}
+  \textbf{Generalization looks promising.}
+
+  \bigskip\textbf{Two open questions}
+  \begin{itemize}
+    \item How can we measure the faithfulness of each agent phase to its own inputs?
+    \item How large should the benchmark sweep be: how many images, models, and independent agent runs per case?
+  \end{itemize}
+
+  \bigskip\textbf{Practical problem: agent nondeterminism.}\par
+  Repeated live calls with the same input can produce different explanations.
+\end{frame}
+\end{document}

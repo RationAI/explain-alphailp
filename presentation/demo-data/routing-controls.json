@@ -1,0 +1,16 @@
+[
+  {
+    "target": "M0/I1",
+    "evidence_source": "M4/I1",
+    "image_sha256": "a911bcd65adb38878f7368e31bed85708b196fdeaeff3266ced0efbdd62dcc8a",
+    "recorded_agent_run": "benchmark-records.zip: M4/I1/explanation.json",
+    "summary": "The model’s decision is positive, with a score above its threshold. The largest assigned contribution is from the rule that one object must be both red and in the image; scene annotations support this complete occurrence for obj0, whose recorded region is in the displayed image."
+  },
+  {
+    "target": "M4/I1",
+    "evidence_source": "M0/I1",
+    "image_sha256": "a911bcd65adb38878f7368e31bed85708b196fdeaeff3266ced0efbdd62dcc8a",
+    "recorded_agent_run": "llm-runs.json: cases/M0/I1",
+    "summary": "The model’s decision is positive. Its largest assigned contribution came from a rule requiring four distinct objects that can be paired so that both objects in each pair have different colors and different shapes. In the selected occurrence, the annotations show an upper red-and-yellow pair with both objects circles and a lower pair with both objects blue squares, so these details do not show the required differences within each pair."
+  }
+]

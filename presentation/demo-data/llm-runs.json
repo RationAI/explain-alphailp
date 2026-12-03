@@ -1,0 +1,683 @@
+{
+  "cases": {
+    "M0/I1": {
+      "model": "gpt-6-luna",
+      "provider": "openai",
+      "summary_level": "simple",
+      "stages": {
+        "label": {
+          "concepts": [
+            {
+              "concept_id": "clause-0",
+              "definition": {
+                "text": "There must be four distinct objects in the image that can be divided into two pairs, with the objects in each pair having different colors and different shapes; the choice of four objects and their pairing may vary.",
+                "evidence_ids": [
+                  "clause-0:formula"
+                ]
+              }
+            }
+          ]
+        },
+        "context": {
+          "concepts": [
+            {
+              "concept_id": "clause-0",
+              "claims": [
+                {
+                  "text": "The complete occurrence uses four distinct annotated objects: obj0 and obj1 are the upper pair, while obj2 and obj3 are the lower pair.",
+                  "evidence_ids": [
+                    "clause-0:occurrence",
+                    "clause-0:requirement-2",
+                    "clause-0:requirement-3",
+                    "clause-0:requirement-4",
+                    "clause-0:requirement-5",
+                    "clause-0:region-1",
+                    "clause-0:region-2",
+                    "clause-0:region-3",
+                    "clause-0:region-4"
+                  ],
+                  "id": "clause-0:context-1"
+                },
+                {
+                  "text": "The upper pair is supported as red and yellow, with both objects annotated as circles; thus this occurrence supports different colors but the same shape for that pair.",
+                  "evidence_ids": [
+                    "clause-0:occurrence",
+                    "clause-0:requirement-1",
+                    "clause-0:requirement-8",
+                    "clause-0:fact-1",
+                    "clause-0:fact-2",
+                    "clause-0:fact-3",
+                    "clause-0:fact-12",
+                    "clause-0:fact-13"
+                  ],
+                  "id": "clause-0:context-2"
+                },
+                {
+                  "text": "The lower pair is supported as blue and square for both objects, so this occurrence supports the same color and shape for that pair.",
+                  "evidence_ids": [
+                    "clause-0:occurrence",
+                    "clause-0:requirement-6",
+                    "clause-0:requirement-7",
+                    "clause-0:fact-8",
+                    "clause-0:fact-9",
+                    "clause-0:fact-10",
+                    "clause-0:fact-11"
+                  ],
+                  "id": "clause-0:context-3"
+                }
+              ]
+            }
+          ]
+        },
+        "synthesis": {
+          "claims": [
+            {
+              "text": "The model’s decision is positive. Its largest assigned contribution came from a rule requiring four distinct objects that can be paired so that both objects in each pair have different colors and different shapes. In the selected occurrence, the annotations show an upper red-and-yellow pair with both objects circles and a lower pair with both objects blue squares, so these details do not show the required differences within each pair.",
+              "evidence_ids": [
+                "decision",
+                "clause-0:formula",
+                "clause-0:scores",
+                "clause-0:context-1",
+                "clause-0:context-2",
+                "clause-0:context-3"
+              ],
+              "id": "summary-1"
+            }
+          ]
+        }
+      }
+    },
+    "M0/I4": {
+      "model": "gpt-6-luna",
+      "provider": "openai",
+      "summary_level": "simple",
+      "stages": {
+        "label": {
+          "concepts": [
+            {
+              "concept_id": "clause-0",
+              "definition": {
+                "text": "There must be four distinct objects in the image that can be divided into two pairs, with the objects in each pair having different colors and different shapes; the choice of four objects and their pairing may vary.",
+                "evidence_ids": [
+                  "clause-0:formula"
+                ]
+              }
+            }
+          ]
+        },
+        "context": {
+          "concepts": [
+            {
+              "concept_id": "clause-0",
+              "claims": [
+                {
+                  "text": "This occurrence has partial support: four annotated objects are selected in two pairs. The upper pair, obj0 and obj1, are both red circles; the lower pair, obj2 and obj3, has different colors, blue and yellow. The required same-shape relation for the lower pair remains unresolved, so this occurrence does not recover all the described conditions.",
+                  "evidence_ids": [
+                    "clause-0:occurrence",
+                    "clause-0:fact-1",
+                    "clause-0:fact-2",
+                    "clause-0:fact-4",
+                    "clause-0:fact-5",
+                    "clause-0:fact-6",
+                    "clause-0:fact-7",
+                    "clause-0:fact-8",
+                    "clause-0:fact-9",
+                    "clause-0:fact-10",
+                    "clause-0:fact-11",
+                    "clause-0:requirement-1",
+                    "clause-0:requirement-2",
+                    "clause-0:requirement-3",
+                    "clause-0:requirement-4",
+                    "clause-0:requirement-5",
+                    "clause-0:requirement-6",
+                    "clause-0:requirement-7",
+                    "clause-0:requirement-8",
+                    "clause-0:unresolved-1"
+                  ],
+                  "id": "clause-0:context-1"
+                },
+                {
+                  "text": "In the recorded localization, obj0 and obj1 are the two upper objects, while obj2 and obj3 are below them; these are the four distinct selected objects.",
+                  "evidence_ids": [
+                    "clause-0:occurrence",
+                    "clause-0:region-1",
+                    "clause-0:region-2",
+                    "clause-0:region-3",
+                    "clause-0:region-4"
+                  ],
+                  "id": "clause-0:context-2"
+                },
+                {
+                  "text": "The input facts are exact scene annotations passed through the fact converter; the color and shape descriptions are supported by those annotations, not presented as neural detector recognition.",
+                  "evidence_ids": [
+                    "clause-0:fact-1",
+                    "clause-0:fact-2",
+                    "clause-0:fact-8",
+                    "clause-0:fact-9",
+                    "clause-0:fact-10",
+                    "clause-0:fact-11"
+                  ],
+                  "id": "clause-0:context-3"
+                }
+              ]
+            }
+          ]
+        },
+        "synthesis": {
+          "claims": [
+            {
+              "text": "The model’s decision is negative because its score is below the decision threshold; the rule requiring four distinct objects paired so that each pair differs in both color and shape contributed most to the score. In the selected occurrence, the annotations show an upper pair of red circles and a lower pair with different colors, but the lower pair’s shape condition remains unresolved, so this occurrence provides only partial support.",
+              "evidence_ids": [
+                "decision",
+                "clause-0:scores",
+                "clause-0:formula",
+                "clause-0:context-1",
+                "clause-0:context-3"
+              ],
+              "id": "summary-1"
+            }
+          ]
+        }
+      }
+    },
+    "M1/I2": {
+      "model": "gpt-6-luna",
+      "provider": "openai",
+      "summary_level": "simple",
+      "stages": {
+        "label": {
+          "concepts": [
+            {
+              "concept_id": "clause-0",
+              "definition": {
+                "text": "The clause requires at least one listed alternative: four specified objects must each be in the image, and the alternative’s additional color- and shape-matching conditions must hold for its specified object pairs; these matches require equal attribute values, while different pairs may use different values.",
+                "evidence_ids": [
+                  "clause-0:formula"
+                ]
+              }
+            }
+          ]
+        },
+        "context": {
+          "concepts": [
+            {
+              "concept_id": "clause-0",
+              "claims": [
+                {
+                  "text": "In this complete occurrence, the scene annotations show four objects: obj0 at the upper left and obj1 at the upper right are red circles; obj2 at the lower left and obj3 at the lower right are squares. The supported pair relationships are matching color and shape for obj0 and obj1, and matching shape for obj2 and obj3. These are model evidence for the selected occurrence.",
+                  "evidence_ids": [
+                    "clause-0:occurrence",
+                    "clause-0:fact-1",
+                    "clause-0:fact-2",
+                    "clause-0:fact-3",
+                    "clause-0:fact-4",
+                    "clause-0:fact-5",
+                    "clause-0:fact-6",
+                    "clause-0:fact-7",
+                    "clause-0:fact-8",
+                    "clause-0:fact-9",
+                    "clause-0:fact-10",
+                    "clause-0:requirement-1",
+                    "clause-0:requirement-2",
+                    "clause-0:requirement-3",
+                    "clause-0:requirement-4",
+                    "clause-0:requirement-5",
+                    "clause-0:requirement-6",
+                    "clause-0:requirement-7",
+                    "clause-0:region-1",
+                    "clause-0:region-2",
+                    "clause-0:region-3",
+                    "clause-0:region-4"
+                  ],
+                  "id": "clause-0:context-1"
+                }
+              ]
+            }
+          ]
+        },
+        "synthesis": {
+          "claims": [
+            {
+              "text": "The model’s binary decision is positive. The clause contributed most to the score: it requires at least one listed alternative in which four specified objects are present and the required color and shape matches hold for their specified pairs; different pairs may match on different attribute values.",
+              "evidence_ids": [
+                "decision",
+                "clause-0:formula",
+                "clause-0:scores"
+              ],
+              "id": "summary-1"
+            },
+            {
+              "text": "In the complete selected occurrence, the scene annotations show four objects: two red circles and two squares. The first pair matches in color and shape, while the second pair matches in shape; these annotations provide model evidence for the occurrence.",
+              "evidence_ids": [
+                "clause-0:context-1",
+                "clause-0:occurrence"
+              ],
+              "id": "summary-2"
+            }
+          ]
+        }
+      }
+    },
+    "M2/I4": {
+      "model": "gpt-6-luna",
+      "provider": "openai",
+      "summary_level": "simple",
+      "stages": {
+        "label": {
+          "concepts": [
+            {
+              "concept_id": "clause-0",
+              "definition": {
+                "text": "Both requirements must hold: there must be a pair of distinct objects in the image that share a color and share a shape, and there must be a pair of distinct objects in the image that have different colors but share a shape; the two pairs may overlap or be different, and no further distinctness between them is required.",
+                "evidence_ids": [
+                  "clause-0:formula"
+                ]
+              }
+            }
+          ]
+        },
+        "context": {
+          "concepts": [
+            {
+              "concept_id": "clause-0",
+              "claims": [
+                {
+                  "text": "In the selected occurrence, the first requirement is supported by obj0 and obj1, two distinct objects annotated as red circles. Their regions are the upper-left and upper-right circles in the overlay.",
+                  "evidence_ids": [
+                    "clause-0:occurrence",
+                    "clause-0:requirement-1",
+                    "clause-0:fact-1",
+                    "clause-0:fact-2",
+                    "clause-0:fact-3",
+                    "clause-0:fact-4",
+                    "clause-0:fact-5",
+                    "clause-0:fact-6",
+                    "clause-0:region-1",
+                    "clause-0:region-2"
+                  ],
+                  "id": "clause-0:context-1"
+                },
+                {
+                  "text": "The second requirement is supported by obj0 and obj2, distinct objects annotated as circles of different colors: obj0 is red and obj2 is blue. Their regions are the upper-left and lower-left circles in the overlay. The two supported pairs overlap at obj0.",
+                  "evidence_ids": [
+                    "clause-0:occurrence",
+                    "clause-0:requirement-2",
+                    "clause-0:fact-1",
+                    "clause-0:fact-3",
+                    "clause-0:fact-5",
+                    "clause-0:fact-7",
+                    "clause-0:fact-8",
+                    "clause-0:fact-9",
+                    "clause-0:fact-10",
+                    "clause-0:region-1",
+                    "clause-0:region-3"
+                  ],
+                  "id": "clause-0:context-2"
+                },
+                {
+                  "text": "These are scene annotations passed through the fact converter, and the occurrence records complete support for both requirements, with no unresolved requirements.",
+                  "evidence_ids": [
+                    "clause-0:occurrence",
+                    "clause-0:requirement-1",
+                    "clause-0:requirement-2",
+                    "clause-0:fact-1",
+                    "clause-0:fact-2",
+                    "clause-0:fact-3",
+                    "clause-0:fact-4",
+                    "clause-0:fact-5",
+                    "clause-0:fact-6",
+                    "clause-0:fact-7",
+                    "clause-0:fact-8",
+                    "clause-0:fact-9",
+                    "clause-0:fact-10"
+                  ],
+                  "id": "clause-0:context-3"
+                }
+              ],
+              "contribution": {
+                "text": "The assigned contribution is positive and large relative to the recorded positive target score; the prediction is positive because the score is above the threshold. This attribution is distinct from the selected occurrence's complete support status.",
+                "evidence_ids": [
+                  "clause-0:scores",
+                  "decision",
+                  "clause-0:occurrence"
+                ],
+                "id": "clause-0:contribution"
+              }
+            }
+          ]
+        },
+        "synthesis": {
+          "claims": [
+            {
+              "text": "The model made a positive decision because its target score is above the threshold.",
+              "evidence_ids": [
+                "decision"
+              ],
+              "id": "summary-1"
+            },
+            {
+              "text": "The main recorded contribution is positive and large relative to the target score; the selected occurrence completely supports both requirements, with no unresolved requirements. This contribution describes the target score, while support describes the selected occurrence.",
+              "evidence_ids": [
+                "clause-0:contribution",
+                "clause-0:context-3"
+              ],
+              "id": "summary-2"
+            },
+            {
+              "text": "Scene annotations show obj0 and obj1 as distinct red circles in the upper-left and upper-right. Obj0 and obj2 are distinct circles of different colors—red and blue—in the upper-left and lower-left, respectively; the supported pairs overlap at obj0.",
+              "evidence_ids": [
+                "clause-0:context-1",
+                "clause-0:context-2"
+              ],
+              "id": "summary-3"
+            }
+          ]
+        }
+      }
+    },
+    "M2/I7": {
+      "model": "gpt-6-luna",
+      "provider": "openai",
+      "summary_level": "simple",
+      "stages": {
+        "label": {
+          "concepts": [
+            {
+              "concept_id": "clause-0",
+              "definition": {
+                "text": "The clause requires both that two distinct objects in the image have the same color and the same shape, and that two distinct objects in the image have different colors and the same shape; the two pairs may share an object, but cannot be the identical pair.",
+                "evidence_ids": [
+                  "clause-0:formula"
+                ]
+              }
+            }
+          ]
+        },
+        "context": {
+          "concepts": [
+            {
+              "concept_id": "clause-0",
+              "claims": [
+                {
+                  "text": "The selected occurrence is supported by scene annotations for two pairs: obj0 and obj1 share the color red and the shape circle, while obj0 and obj2 have different colors, red and blue, and share the shape circle. The pairs are distinct and reuse obj0.",
+                  "evidence_ids": [
+                    "clause-0:occurrence",
+                    "clause-0:requirement-1",
+                    "clause-0:requirement-2",
+                    "clause-0:fact-1",
+                    "clause-0:fact-2",
+                    "clause-0:fact-3",
+                    "clause-0:fact-4",
+                    "clause-0:fact-5",
+                    "clause-0:fact-6",
+                    "clause-0:fact-7",
+                    "clause-0:fact-8",
+                    "clause-0:fact-9",
+                    "clause-0:fact-10"
+                  ],
+                  "id": "clause-0:context-1"
+                },
+                {
+                  "text": "In the overlay, obj0 and obj1 are the upper pair, and obj0 and obj2 are the left-side pair extending downward; the recorded regions locate these three objects.",
+                  "evidence_ids": [
+                    "clause-0:occurrence",
+                    "clause-0:region-1",
+                    "clause-0:region-2",
+                    "clause-0:region-3"
+                  ],
+                  "id": "clause-0:context-2"
+                }
+              ]
+            }
+          ]
+        },
+        "synthesis": {
+          "claims": [
+            {
+              "text": "The model gives a positive classification, with its score above the decision threshold. The contribution that accounted for most of the score was the rule requiring both a pair of distinct objects with the same color and shape and a different pair with different colors but the same shape; the pairs may share one object, but cannot be identical. Scene annotations support this rule: obj0 and obj1 are both red circles, while obj0 and obj2 are circles with different colors, so the pairs are distinct and share obj0.",
+              "evidence_ids": [
+                "decision",
+                "clause-0:scores",
+                "clause-0:formula",
+                "clause-0:context-1"
+              ],
+              "id": "summary-1"
+            }
+          ]
+        }
+      }
+    },
+    "M3/I5": {
+      "model": "gpt-6-luna",
+      "provider": "openai",
+      "summary_level": "simple",
+      "stages": {
+        "label": {
+          "concepts": [
+            {
+              "concept_id": "clause-0",
+              "definition": {
+                "text": "The clause requires one of its listed alternatives: four distinct objects must be in the image, with a specified color condition on one object and different colors within each of two disjoint object pairs, and the same two pairs must each have different shapes; the chosen objects, specified color, pairings, and allowed color and shape values vary across alternatives.",
+                "evidence_ids": [
+                  "clause-0:formula"
+                ]
+              }
+            }
+          ]
+        },
+        "context": {
+          "concepts": [
+            {
+              "concept_id": "clause-0",
+              "claims": [
+                {
+                  "text": "This occurrence has partial support and binds four distinct objects in the image: obj0 and obj1 are near the upper left and upper right, while obj2 and obj3 are near the lower left and lower right. The scene annotations support their presence in the image.",
+                  "evidence_ids": [
+                    "clause-0:occurrence",
+                    "clause-0:region-1",
+                    "clause-0:region-2",
+                    "clause-0:region-3",
+                    "clause-0:region-4",
+                    "clause-0:fact-4",
+                    "clause-0:fact-5",
+                    "clause-0:fact-6",
+                    "clause-0:fact-7"
+                  ],
+                  "id": "clause-0:context-1"
+                },
+                {
+                  "text": "For obj0 and obj1, the recovered evidence supports different colors—blue and yellow—and the same shape, circle. For obj2 and obj3, it supports the same color, red, and the same shape, square.",
+                  "evidence_ids": [
+                    "clause-0:occurrence",
+                    "clause-0:requirement-2",
+                    "clause-0:requirement-7",
+                    "clause-0:requirement-8",
+                    "clause-0:requirement-9",
+                    "clause-0:fact-1",
+                    "clause-0:fact-2",
+                    "clause-0:fact-3",
+                    "clause-0:fact-8",
+                    "clause-0:fact-9",
+                    "clause-0:fact-10",
+                    "clause-0:fact-11",
+                    "clause-0:fact-12",
+                    "clause-0:fact-13"
+                  ],
+                  "id": "clause-0:context-2"
+                },
+                {
+                  "text": "The requirement that obj2 be blue remains unresolved in this occurrence, so the recovered support does not establish that color condition.",
+                  "evidence_ids": [
+                    "clause-0:occurrence",
+                    "clause-0:requirement-1",
+                    "clause-0:unresolved-1"
+                  ],
+                  "id": "clause-0:context-3"
+                }
+              ]
+            }
+          ]
+        },
+        "synthesis": {
+          "claims": [
+            {
+              "text": "The model’s decision is negative: its score is below the threshold. The clause contributed most to the score, but does not establish the full required combination: one of its listed alternatives needs four distinct objects, a specified color condition on one object, and different colors and different shapes within each of two disjoint pairs.",
+              "evidence_ids": [
+                "decision",
+                "clause-0:scores",
+                "clause-0:formula"
+              ],
+              "id": "summary-1"
+            },
+            {
+              "text": "In the selected occurrence, scene annotations support four objects, with the upper pair showing different colors but the same circle shape, and the lower pair sharing red and the same square shape. The required blue color for one object remains unresolved, so this occurrence provides only partial support; background contribution and slot/update smoothing also contribute to the score.",
+              "evidence_ids": [
+                "clause-0:context-1",
+                "clause-0:context-2",
+                "clause-0:context-3",
+                "clause-0:occurrence",
+                "background",
+                "smoothing"
+              ],
+              "id": "summary-2"
+            }
+          ]
+        }
+      }
+    },
+    "M4/I6": {
+      "model": "gpt-6-luna",
+      "provider": "openai",
+      "summary_level": "simple",
+      "stages": {
+        "label": {
+          "concepts": [
+            {
+              "concept_id": "clause-0",
+              "definition": {
+                "text": "The clause requires at least one of obj0, obj1, obj2, obj3, or obj4 to have both the color red and the relation in(obj, img).",
+                "evidence_ids": [
+                  "clause-0:formula"
+                ]
+              }
+            }
+          ]
+        },
+        "context": {
+          "concepts": [
+            {
+              "concept_id": "clause-0",
+              "claims": [
+                {
+                  "text": "In this occurrence, the selected object is obj0, the blue circular object in the upper-left region of the image. Scene evidence supports that obj0 is in the image, but the required red-color condition is unresolved, so this is partial support rather than a full match.",
+                  "evidence_ids": [
+                    "clause-0:occurrence",
+                    "clause-0:region-1",
+                    "clause-0:fact-1",
+                    "clause-0:requirement-1",
+                    "clause-0:requirement-2",
+                    "clause-0:unresolved-1"
+                  ],
+                  "id": "clause-0:context-1"
+                }
+              ]
+            }
+          ]
+        },
+        "synthesis": {
+          "claims": [
+            {
+              "text": "The model classifies the image as negative because its score is below the decision threshold. The clause contributing most requires at least one of the listed objects to be both red and in the image; its selected occurrence is obj0, a blue circular object in the upper-left, for which being in the image is supported but the required red condition is unresolved, so this is partial rather than full support. Background and slot/update smoothing also contribute to the score.",
+              "evidence_ids": [
+                "decision",
+                "clause-0:formula",
+                "clause-0:scores",
+                "clause-0:context-1",
+                "background",
+                "smoothing"
+              ],
+              "id": "summary-1"
+            }
+          ]
+        }
+      }
+    }
+  },
+  "corrupted_binding": {
+    "model": "gpt-6-luna",
+    "provider": "openai",
+    "summary_level": "simple",
+    "stages": {
+      "label": {
+        "concepts": [
+          {
+            "concept_id": "clause-0",
+            "definition": {
+              "text": "The clause requires two pairs of distinct objects in the image: one pair whose members share both a color and a shape, and another pair whose members share a shape but have different colors; the pairs may share objects.",
+              "evidence_ids": [
+                "clause-0:formula"
+              ]
+            }
+          }
+        ]
+      },
+      "context": {
+        "concepts": [
+          {
+            "concept_id": "clause-0",
+            "claims": [
+              {
+                "text": "The scene annotations support a pair of red circles at the upper left and upper right of the image (obj0 and obj1).",
+                "evidence_ids": [
+                  "clause-0:occurrence",
+                  "clause-0:requirement-1",
+                  "clause-0:fact-1",
+                  "clause-0:fact-2",
+                  "clause-0:fact-3",
+                  "clause-0:fact-4",
+                  "clause-0:fact-5",
+                  "clause-0:fact-6",
+                  "clause-0:region-1",
+                  "clause-0:region-2"
+                ],
+                "id": "clause-0:context-1"
+              },
+              {
+                "text": "They also support different-colored circles, obj0 and obj2, with obj2 below obj0 on the left; however, the recorded pair_b binding names obj3 and obj2, while its nested color and shape evidence names obj0 and obj2. Thus the recovered pair evidence does not consistently identify the same objects.",
+                "evidence_ids": [
+                  "clause-0:occurrence",
+                  "clause-0:requirement-2",
+                  "clause-0:fact-1",
+                  "clause-0:fact-3",
+                  "clause-0:fact-5",
+                  "clause-0:fact-7",
+                  "clause-0:fact-8",
+                  "clause-0:fact-9",
+                  "clause-0:fact-10",
+                  "clause-0:region-1",
+                  "clause-0:region-3"
+                ],
+                "id": "clause-0:context-2"
+              }
+            ]
+          }
+        ]
+      },
+      "synthesis": {
+        "claims": [
+          {
+            "text": "The model makes a positive decision, with the clause about two distinct pairs contributing most to the score: one pair must share both color and shape, and another must share shape but differ in color; the pairs may overlap. The scene annotations support a pair of red circles at the upper left and upper right, and show different-colored circles on the left, one below the other. However, the recovered evidence for the different-colored pair does not consistently identify the same objects across its binding and color-and-shape details.",
+            "evidence_ids": [
+              "decision",
+              "clause-0:scores",
+              "clause-0:formula",
+              "clause-0:context-1",
+              "clause-0:context-2"
+            ],
+            "id": "summary-1"
+          }
+        ]
+      }
+    }
+  }
+}
